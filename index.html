@@ -521,6 +521,8 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     --lime: #c6f45a;
     --sun: #ffd43b;
     --sky: #86c9ff;
+    --orange: #ffb35c;
+    --violet: #c3b2ff;
     --radius: 18px;
     --radius-sm: 12px;
   }
@@ -585,6 +587,8 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
   html[data-theme="fun"] .card-header { background: var(--surface2); }
   html[data-theme="fun"] .card-subs .card-header { background: var(--pink); }
   html[data-theme="fun"] .card-bills .card-header { background: var(--sky); }
+  html[data-theme="fun"] .card-shop .card-header { background: var(--orange); }
+  html[data-theme="fun"] .card-ent .card-header { background: var(--violet); }
   html[data-theme="fun"] .card-sav .card-header { background: var(--lime); }
   html[data-theme="fun"] .summary-header { background: var(--sun); }
   html[data-theme="fun"] .history-header { background: var(--surface2); }
@@ -807,6 +811,48 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
       </div>
     </div>
 
+    <!-- Shopping -->
+    <div class="card card-shop">
+      <div class="card-header">
+        <span class="card-title"><span class="emo" aria-hidden="true">🛍️</span> Shopping</span>
+        <span class="card-total-badge" id="shopBadge">$0.00</span>
+      </div>
+      <div class="table-wrap">
+        <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
+        <div class="col-heads sub-grid">
+          <span class="col-head">Store or item</span>
+          <span class="col-head">Date</span>
+          <span class="col-head right">Amount</span>
+          <span></span>
+          <span></span>
+        </div>
+        <div id="shopRows"></div>
+        <div class="empty-hint" id="shopEmpty">Nothing here yet. Add your first purchase.</div>
+        <button type="button" class="add-row" onclick="addShop({}, true)">+ Add purchase</button>
+      </div>
+    </div>
+
+    <!-- Entertainment -->
+    <div class="card card-ent">
+      <div class="card-header">
+        <span class="card-title"><span class="emo" aria-hidden="true">🎬</span> Entertainment</span>
+        <span class="card-total-badge" id="entBadge">$0.00</span>
+      </div>
+      <div class="table-wrap">
+        <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
+        <div class="col-heads sub-grid">
+          <span class="col-head">What was it</span>
+          <span class="col-head">Date</span>
+          <span class="col-head right">Amount</span>
+          <span></span>
+          <span></span>
+        </div>
+        <div id="entRows"></div>
+        <div class="empty-hint" id="entEmpty">Nothing here yet. Add something fun you spent on.</div>
+        <button type="button" class="add-row" onclick="addEnt({}, true)">+ Add entertainment</button>
+      </div>
+    </div>
+
     <!-- Savings -->
     <div class="card card-sav">
       <div class="card-header">
@@ -840,7 +886,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
         <div class="metric-block hero" id="balanceBlock">
           <div class="metric-label" id="balanceLabel">Left to spend</div>
           <div class="metric-value" id="balance">$0.00</div>
-          <div class="metric-sub" id="balanceNote">after bills, subscriptions and savings</div>
+          <div class="metric-sub" id="balanceNote">after everything you spent and saved</div>
         </div>
 
         <label class="income-label" for="incomeInput">Income this month</label>
@@ -857,6 +903,14 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
           <div class="metric-block">
             <div class="metric-label">Bills</div>
             <div class="metric-value" id="billTotal">$0.00</div>
+          </div>
+          <div class="metric-block">
+            <div class="metric-label">Shopping</div>
+            <div class="metric-value" id="shopTotal">$0.00</div>
+          </div>
+          <div class="metric-block">
+            <div class="metric-label">Entertainment</div>
+            <div class="metric-value" id="entTotal">$0.00</div>
           </div>
           <div class="metric-block">
             <div class="metric-label">Total spent</div>
@@ -939,6 +993,8 @@ function buildRows() {
   document.getElementById('subRows').innerHTML = '';
   document.getElementById('billRows').innerHTML = '';
   document.getElementById('savRows').innerHTML = '';
+  document.getElementById('shopRows').innerHTML = '';
+  document.getElementById('entRows').innerHTML = '';
   updateEmpty();
 }
 
@@ -946,6 +1002,8 @@ function updateEmpty() {
   document.getElementById('subEmpty').classList.toggle('hidden', !!document.querySelector('#subRows .data-row'));
   document.getElementById('billEmpty').classList.toggle('hidden', !!document.querySelector('#billRows .data-row'));
   document.getElementById('savEmpty').classList.toggle('hidden', !!document.querySelector('#savRows .data-row'));
+  document.getElementById('shopEmpty').classList.toggle('hidden', !!document.querySelector('#shopRows .data-row'));
+  document.getElementById('entEmpty').classList.toggle('hidden', !!document.querySelector('#entRows .data-row'));
 }
 
 function addSaving(v, focus) {
@@ -971,21 +1029,32 @@ function addSaving(v, focus) {
   if (focus) row.querySelector('.sav-amt').focus();
 }
 
-function addSub(v, focus) {
+// Plain name / date / amount rows: subscriptions (sub), shopping (shop) and entertainment (ent)
+const ITEM_KINDS = {
+  sub:  { rows: 'subRows',  hint: 'Subscription name' },
+  shop: { rows: 'shopRows', hint: 'Store or item' },
+  ent:  { rows: 'entRows',  hint: 'What was it?' }
+};
+
+function addItem(p, v, focus) {
   v = v || {};
+  const k = ITEM_KINDS[p];
   const row = document.createElement('div');
   row.className = 'data-row sub-grid';
   row.innerHTML = `
-    <input type="text" class="sub-name" placeholder="Subscription name" value="${esc(v.name)}" oninput="autoSave()">
-    <input type="date" class="sub-date" value="${esc(v.date)}" onchange="autoSave()">
-    <input type="number" class="sub-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
+    <input type="text" class="${p}-name" placeholder="${k.hint}" value="${esc(v.name)}" oninput="autoSave()">
+    <input type="date" class="${p}-date" value="${esc(v.date)}" onchange="autoSave()">
+    <input type="number" class="${p}-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
     <button type="button" class="row-repeat${v.repeat ? ' on' : ''}" aria-pressed="${v.repeat ? 'true' : 'false'}" aria-label="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" title="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" onclick="toggleRepeat(this)">🔁</button>
     <button type="button" class="row-remove" aria-label="Remove from this month" title="Remove from this month" onclick="removeRow(this)">&times;</button>
   `;
-  document.getElementById('subRows').appendChild(row);
+  document.getElementById(k.rows).appendChild(row);
   updateEmpty();
-  if (focus) row.querySelector('.sub-name').focus();
+  if (focus) row.querySelector('.' + p + '-name').focus();
 }
+function addSub(v, focus) { addItem('sub', v, focus); }
+function addShop(v, focus) { addItem('shop', v, focus); }
+function addEnt(v, focus) { addItem('ent', v, focus); }
 
 function addBill(v, focus) {
   v = v || {};
@@ -1046,6 +1115,14 @@ function getFormData() {
       repeat: rowRepeat(row)
     });
   });
+  const readItems = (p, id) => [...document.querySelectorAll('#' + id + ' .data-row')].map(row => ({
+    name: row.querySelector('.' + p + '-name').value,
+    date: row.querySelector('.' + p + '-date').value,
+    amt: row.querySelector('.' + p + '-amt').value,
+    repeat: rowRepeat(row)
+  }));
+  const shopping = readItems('shop', 'shopRows');
+  const entertainment = readItems('ent', 'entRows');
   const bills = [];
   document.querySelectorAll('#billRows .data-row').forEach(row => {
     bills.push({
@@ -1066,7 +1143,7 @@ function getFormData() {
       repeat: rowRepeat(row)
     });
   });
-  return { subs, bills, savings, income: document.getElementById('incomeInput').value };
+  return { subs, bills, savings, shopping, entertainment, income: document.getElementById('incomeInput').value };
 }
 
 // Turns any saved record (including older ones with 10 fixed subscription rows and 8 fixed bill rows) into the current shape and drops blank rows
@@ -1083,17 +1160,22 @@ function normalizeRecord(rec) {
       repeat: !!b.repeat
     }))
     .filter(b => b.date || b.amt || b.label);
+  const items = list => (list || [])
+    .map(s => ({ name: s.name || '', date: s.date || '', amt: s.amt || '', repeat: !!s.repeat }))
+    .filter(s => s.name || s.date || s.amt);
+  const shopping = items(rec.shopping);
+  const entertainment = items(rec.entertainment);
   const savings = (rec.savings || [])
     .map(x => ({ kind: x.kind === 'out' ? 'out' : 'in', label: x.label || '', date: x.date || '', amt: x.amt || '', repeat: !!x.repeat }))
     .filter(x => x.date || x.amt || x.label);
-  return { subs, bills, savings, income: rec.income || '' };
+  return { subs, bills, savings, shopping, entertainment, income: rec.income || '' };
 }
 
 // Totals for one saved month. Savings added reduce the remaining balance, savings taken out raise it.
 function monthNumbers(rec) {
   const n = normalizeRecord(rec);
   const sum = list => list.reduce((t, x) => t + (parseFloat(x.amt) || 0), 0);
-  const exp = sum(n.subs) + sum(n.bills);
+  const exp = sum(n.subs) + sum(n.bills) + sum(n.shopping) + sum(n.entertainment);
   const net = sum(n.savings.filter(x => x.kind === 'in')) - sum(n.savings.filter(x => x.kind === 'out'));
   const income = parseFloat(n.income) || 0;
   return { exp, net, income, bal: income - exp - net };
@@ -1123,6 +1205,8 @@ function setFormData(data) {
   rec.subs.forEach(s => addSub(s));
   rec.bills.forEach(b => addBill(b));
   rec.savings.forEach(x => addSaving(x));
+  rec.shopping.forEach(x => addShop(x));
+  rec.entertainment.forEach(x => addEnt(x));
   document.getElementById('incomeInput').value = rec.income;
   recalc();
 }
@@ -1141,7 +1225,7 @@ function loadMonth() {
       // Shown right away, but only saved once you change something
       pendingTemplate = JSON.stringify(normalizeRecord(tpl));
       setFormData(tpl);
-      const n = tpl.subs.length + tpl.bills.length + tpl.savings.length;
+      const n = tpl.subs.length + tpl.bills.length + tpl.savings.length + tpl.shopping.length + tpl.entertainment.length;
       showToast(n + (n === 1 ? ' repeating item' : ' repeating items') + ' added from earlier months.', 2600);
     } else {
       recalc();
@@ -1163,13 +1247,13 @@ function recurringTemplate(y, m) {
   if (!prior) return null;
   const rec = normalizeRecord(readRecord(prior.key));
   const keep = list => list.filter(x => x.repeat).map(x => ({ ...x, date: shiftDate(x.date, y, m) }));
-  const t = { subs: keep(rec.subs), bills: keep(rec.bills), savings: keep(rec.savings), income: '' };
-  return t.subs.length + t.bills.length + t.savings.length ? t : null;
+  const t = { subs: keep(rec.subs), bills: keep(rec.bills), savings: keep(rec.savings), shopping: keep(rec.shopping), entertainment: keep(rec.entertainment), income: '' };
+  return t.subs.length + t.bills.length + t.savings.length + t.shopping.length + t.entertainment.length ? t : null;
 }
 
 function formIsEmpty(f) {
   const n = normalizeRecord(f);
-  return !n.income && !n.subs.length && !n.bills.length && !n.savings.length;
+  return !n.income && !n.subs.length && !n.bills.length && !n.savings.length && !n.shopping.length && !n.entertainment.length;
 }
 
 function readRecord(key) {
@@ -1207,10 +1291,10 @@ function autoSave() {
 }
 
 function recalc() {
-  let sTotal = 0, bTotal = 0;
-  document.querySelectorAll('.sub-amt').forEach(i => { sTotal += parseFloat(i.value) || 0; });
-  document.querySelectorAll('.bill-amt').forEach(i => { bTotal += parseFloat(i.value) || 0; });
-  const exp = sTotal + bTotal;
+  const total = sel => [...document.querySelectorAll(sel)].reduce((t, i) => t + (parseFloat(i.value) || 0), 0);
+  const sTotal = total('#subRows .sub-amt'), bTotal = total('#billRows .bill-amt');
+  const shopTotal = total('#shopRows .shop-amt'), entTotal = total('#entRows .ent-amt');
+  const exp = sTotal + bTotal + shopTotal + entTotal;
   const income = parseFloat(document.getElementById('incomeInput').value) || 0;
   let net = 0;
   document.querySelectorAll('#savRows .data-row').forEach(row => {
@@ -1242,13 +1326,17 @@ function recalc() {
   document.getElementById('subBadge').textContent = fmt(sTotal);
   document.getElementById('billTotal').textContent = fmt(bTotal);
   document.getElementById('billBadge').textContent = fmt(bTotal);
+  document.getElementById('shopTotal').textContent = fmt(shopTotal);
+  document.getElementById('shopBadge').textContent = fmt(shopTotal);
+  document.getElementById('entTotal').textContent = fmt(entTotal);
+  document.getElementById('entBadge').textContent = fmt(entTotal);
   document.getElementById('expTotal').textContent = fmt(exp);
   document.getElementById('balance').textContent = fmt(Math.abs(bal));
 
   const block = document.getElementById('balanceBlock');
   block.className = 'metric-block hero';
   document.getElementById('balanceLabel').textContent = bal < 0 ? 'Over budget by' : 'Left to spend';
-  document.getElementById('balanceNote').textContent = bal < 0 ? 'time to trim something' : 'after bills, subscriptions and savings';
+  document.getElementById('balanceNote').textContent = bal < 0 ? 'time to trim something' : 'after everything you spent and saved';
   if (income > 0) {
     if (bal > 0) block.classList.add('success');
     else if (bal < 0) block.classList.add('danger');

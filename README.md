@@ -7,6 +7,7 @@ Live site: https://ajhoward96-ops.github.io/budget-tracker/
 ## Features
 - Current month and year shown automatically, with arrows to move between months
 - Subscriptions: tap "+ Add subscription" for each one (name, due date, amount)
+- Shopping and Entertainment: tap "+ Add purchase" or "+ Add entertainment" (name, date, amount); both count toward total spent
 - Bills: tap "+ Add bill" and pick from a dropdown (WiFi, Water, Gas, Electricity, Rent, Car insurance, Phone bill, Other)
 - Live totals for subscriptions, bills, expenses, income and remaining balance
 - Repeating rows: tap the repeat button on a subscription, bill or savings entry and it appears in each new month until you turn it off

@@ -1,4 +1,4 @@
-const CACHE = 'budget-tracker-v5';
+const CACHE = 'budget-tracker-v6';
 const SHELL = [
   './',
   './index.html',
