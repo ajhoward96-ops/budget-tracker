@@ -536,12 +536,12 @@
   </div>
   <div class="dlg-body">
     <div id="syncSignedOut">
-      <p id="syncIntro">Sign in with your email to keep your budget on all your devices. We'll email you a sign-in link. No password needed.</p>
+      <p id="syncIntro">Log in to keep your budget on all your devices. New here? Enter your email, choose a password and tap Create account.</p>
       <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
-      <button class="btn btn-accent" id="sendCodeBtn" onclick="sendCode()">Email me a sign-in link</button>
-      <div id="syncCodeRow" class="hidden">
-        <input type="text" id="syncCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" maxlength="10">
-        <button class="btn btn-accent" onclick="verifyCode()">Verify code</button>
+      <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key==='Enter')logIn()">
+      <div class="dlg-row">
+        <button class="btn btn-accent" id="logInBtn" onclick="logIn()">Log in</button>
+        <button class="btn" id="signUpBtn" onclick="signUp()">Create account</button>
       </div>
     </div>
     <div id="syncSignedIn" class="hidden">
@@ -857,10 +857,6 @@ function setUser(u) {
 async function initSync() {
   if (!SYNC_ENABLED) return;
   el('syncBtn').hidden = false;
-  if (CFG.USE_CODE) {
-    el('syncIntro').textContent = 'Sign in with your email to keep your budget on all your devices. We\'ll email you a sign-in link and a code. No password needed.';
-    el('sendCodeBtn').textContent = 'Email me a link and code';
-  }
   try {
     await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
     sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
@@ -880,32 +876,41 @@ async function initSync() {
 function openSync() { setMsg(''); el('syncDialog').showModal(); }
 function closeSync() { el('syncDialog').close(); }
 
-async function sendCode() {
-  if (!sb) { setMsg('Sync is still loading. Check your connection and try again.', 'err'); return; }
+function readLogin() {
+  if (!sb) { setMsg('Sync is still loading. Check your connection and try again.', 'err'); return null; }
   const email = el('syncEmail').value.trim();
-  if (!email) { setMsg('Enter your email first.', 'err'); return; }
-  setMsg('Sending…');
-  const { error } = await sb.auth.signInWithOtp({
-    email,
-    options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
-  });
-  if (error) { setMsg(error.message, 'err'); return; }
-  if (CFG.USE_CODE) {
-    el('syncCodeRow').classList.remove('hidden');
-    setMsg('Check your email. Tap the link, or type the code here.', 'ok');
-  } else {
-    setMsg('Check your email and open the sign-in link on this device.', 'ok');
-  }
+  const password = el('syncPass').value;
+  if (!email || !password) { setMsg('Enter your email and password.', 'err'); return null; }
+  return { email, password };
 }
 
-async function verifyCode() {
-  const email = el('syncEmail').value.trim();
-  const token = el('syncCode').value.trim();
-  if (!email || !token) { setMsg('Enter your email and the code.', 'err'); return; }
-  setMsg('Checking…');
-  const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
-  if (error) setMsg(error.message, 'err');
-  else setMsg('Signed in.', 'ok');
+async function logIn() {
+  const c = readLogin();
+  if (!c) return;
+  setMsg('Logging in…');
+  const { error } = await sb.auth.signInWithPassword(c);
+  if (error) {
+    setMsg(/invalid login/i.test(error.message) ? 'Wrong email or password. New here? Tap Create account.' : error.message, 'err');
+    return;
+  }
+  el('syncPass').value = '';
+  setMsg('Logged in.', 'ok');
+}
+
+async function signUp() {
+  const c = readLogin();
+  if (!c) return;
+  if (c.password.length < 8) { setMsg('Choose a password with at least 8 characters.', 'err'); return; }
+  setMsg('Creating your account…');
+  const { data, error } = await sb.auth.signUp(c);
+  if (error) { setMsg(error.message, 'err'); return; }
+  if (data.user && !data.session && data.user.identities && data.user.identities.length === 0) {
+    setMsg('That email already has an account. Tap Log in instead.', 'err');
+    return;
+  }
+  el('syncPass').value = '';
+  if (data.session) setMsg('Account created. You are logged in.', 'ok');
+  else setMsg('Account created. Check your email to confirm it, then log in.', 'ok');
 }
 
 async function signOut() {

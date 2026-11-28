@@ -11,7 +11,7 @@ Live site: https://ajhoward96-ops.github.io/budget-tracker/
 - Live totals for subscriptions, bills, expenses, income and remaining balance
 - Past months list with a quick balance for each
 - Installable (Add to Home Screen) and works offline
-- Optional sign-in to sync across devices (see `SUPABASE_SETUP.md`)
+- Optional log in (email and password) to sync across devices (see `SUPABASE_SETUP.md`)
 - Phone-friendly layout with the summary at the top
 
 ## How data is stored
