@@ -1,8 +1,9 @@
-const CACHE = 'budget-tracker-v1';
+const CACHE = 'budget-tracker-v2';
 const SHELL = [
   './',
   './index.html',
   './config.js',
+  './vendor/supabase.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

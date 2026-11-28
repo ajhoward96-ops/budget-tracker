@@ -195,6 +195,7 @@
 
   input[type="text"],
   input[type="email"],
+  input[type="password"],
   input[type="number"],
   input[type="date"] {
     width: 100%;
@@ -400,6 +401,27 @@
   .dlg-msg.ok { color: var(--success); }
   .hidden { display: none !important; }
 
+  /* Log-in home screen: while logged out nothing else on the page is shown */
+  .auth-gate { display: none; min-height: 100vh; align-items: center; justify-content: center; padding: 24px 16px; background: var(--bg); }
+  html.needs-login .auth-gate { display: flex; }
+  html.needs-login body > *:not(.auth-gate):not(script) { display: none !important; }
+  .gate-card {
+    width: min(100%, 380px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: 0 12px 40px rgba(26, 23, 20, 0.08);
+  }
+  .gate-title { font-family: 'DM Serif Display', serif; font-size: 26px; }
+  .gate-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .gate-card input { height: 40px; font-size: 14px; }
+  .gate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .gate-actions .btn { height: 38px; }
+
   /* Phones and small tablets */
   @supports (padding: env(safe-area-inset-top)) {
     .app-header { padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top)); }
@@ -425,6 +447,20 @@
 </style>
 </head>
 <body>
+
+<div class="auth-gate" id="authGate">
+  <div class="gate-card">
+    <div class="gate-title">Budget Tracker</div>
+    <p id="syncIntro">Log in to see your budget. New here? Enter your email, choose a password and tap Create account.</p>
+    <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
+    <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key==='Enter')logIn()">
+    <div class="gate-actions">
+      <button class="btn btn-accent" id="logInBtn" onclick="logIn()">Log in</button>
+      <button class="btn" id="signUpBtn" onclick="signUp()">Create account</button>
+    </div>
+    <div class="dlg-msg" id="gateMsg"></div>
+  </div>
+</div>
 
 <header class="app-header">
   <div class="app-title">Budget Tracker</div>
@@ -535,15 +571,6 @@
     <button class="dlg-close" onclick="closeSync()" aria-label="Close">&times;</button>
   </div>
   <div class="dlg-body">
-    <div id="syncSignedOut">
-      <p id="syncIntro">Log in to keep your budget on all your devices. New here? Enter your email, choose a password and tap Create account.</p>
-      <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
-      <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key==='Enter')logIn()">
-      <div class="dlg-row">
-        <button class="btn btn-accent" id="logInBtn" onclick="logIn()">Log in</button>
-        <button class="btn" id="signUpBtn" onclick="signUp()">Create account</button>
-      </div>
-    </div>
     <div id="syncSignedIn" class="hidden">
       <p id="syncWho"></p>
       <div class="dlg-row">
@@ -558,6 +585,10 @@
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
+<script>
+// Show the log-in screen right away (before anything else paints) when cloud accounts are turned on
+if (window.BUDGET_CONFIG && window.BUDGET_CONFIG.SUPABASE_URL && window.BUDGET_CONFIG.SUPABASE_ANON_KEY) document.documentElement.classList.add('needs-login');
+</script>
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const BILL_NAMES = ["WiFi","Water","Gas","Electricity","Rent","Car insurance","Phone bill","Other"];
@@ -834,9 +865,12 @@ function loadScript(src) {
 }
 
 function setMsg(text, cls) {
-  const m = el('syncMsg');
-  m.textContent = text || '';
-  m.className = 'dlg-msg' + (cls ? ' ' + cls : '');
+  ['syncMsg', 'gateMsg'].forEach(id => {
+    const m = el(id);
+    if (!m) return;
+    m.textContent = text || '';
+    m.className = 'dlg-msg' + (cls ? ' ' + cls : '');
+  });
 }
 
 function setSyncStatus(state) {
@@ -847,7 +881,7 @@ function setSyncStatus(state) {
 function setUser(u) {
   const changed = (u ? u.id : null) !== (sbUser ? sbUser.id : null);
   sbUser = u || null;
-  el('syncSignedOut').classList.toggle('hidden', !!sbUser);
+  document.documentElement.classList.toggle('needs-login', SYNC_ENABLED && !sbUser);
   el('syncSignedIn').classList.toggle('hidden', !sbUser);
   if (sbUser) el('syncWho').textContent = 'Signed in as ' + sbUser.email + '.';
   setSyncStatus(sbUser ? 'syncing' : 'synced');
@@ -858,7 +892,7 @@ async function initSync() {
   if (!SYNC_ENABLED) return;
   el('syncBtn').hidden = false;
   try {
-    await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    await loadScript('vendor/supabase.js');
     sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
     const { data } = await sb.auth.getSession();
     if (setUser(data.session ? data.session.user : null) && sbUser) syncAll();
@@ -870,6 +904,7 @@ async function initSync() {
     });
   } catch (e) {
     setSyncStatus('error');
+    setMsg('Could not load the log-in service. Check your connection and reload.', 'err');
   }
 }
 
