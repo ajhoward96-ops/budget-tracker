@@ -1,20 +1,30 @@
 # Budget Tracker
 
-A single-file monthly budget tracker. Open `index.html` in any browser.
+A monthly budget tracker you can use in any browser or install on your phone or computer.
+
+Live site: https://ajhoward96-ops.github.io/budget-tracker/
 
 ## Features
 - Current month and year shown automatically, with arrows to move between months
 - 10 subscription rows (name, due date, amount)
 - Bills section: WiFi, Water, Gas, Electricity, Rent, Car insurance, Phone bill, Other
 - Live totals for subscriptions, bills, expenses, income and remaining balance
-- Auto-saves each month in the browser (localStorage) and lists past months
+- Past months list with a quick balance for each
+- Installable (Add to Home Screen) and works offline
+- Optional sign-in to sync across devices (see `SUPABASE_SETUP.md`)
+- Phone-friendly layout with the summary at the top
+
+## How data is stored
+- By default each person's budget stays in their own browser and never leaves the device.
+- If sync is turned on and someone signs in, their months are also saved to their own account. Row-level security means nobody can see anyone else's budget.
+
+## Files
+- `index.html` the whole app
+- `config.js` Supabase URL and anon key (blank means sync is off)
+- `manifest.webmanifest`, `sw.js`, `icons/` install and offline support
+- `supabase-setup.sql`, `SUPABASE_SETUP.md` one-time cloud sync setup
 
 ## Run locally
-Double-click `index.html`, or serve the folder:
-
     python3 -m http.server 8000
 
-## Next steps
-- Host on GitHub Pages or Netlify as a website
-- Move storage from localStorage to a database (e.g. Supabase) so data syncs across devices
-- Wrap as an installable app (PWA manifest + service worker)
+Then open http://localhost:8000

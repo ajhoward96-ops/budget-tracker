@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#2d5a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Monthly Budget Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -165,8 +172,8 @@
     gap: 8px;
     margin-bottom: 6px;
   }
-  .col-heads.sub-grid { grid-template-columns: 1fr 110px 100px; }
-  .col-heads.bill-grid { grid-template-columns: 1fr 110px 100px; }
+  .col-heads.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
+  .col-heads.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
 
   .col-head {
     font-size: 10px;
@@ -183,10 +190,11 @@
     margin-bottom: 6px;
     align-items: center;
   }
-  .data-row.sub-grid { grid-template-columns: 1fr 110px 100px; }
-  .data-row.bill-grid { grid-template-columns: 1fr 110px 100px; }
+  .data-row.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
+  .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
 
   input[type="text"],
+  input[type="email"],
   input[type="number"],
   input[type="date"] {
     width: 100%;
@@ -351,6 +359,68 @@
     z-index: 999;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Sync + install */
+  .btn[hidden] { display: none; }
+  .btn-sync { display: inline-flex; align-items: center; gap: 7px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border2); }
+  .sync-dot.synced { background: var(--success); }
+  .sync-dot.syncing { background: var(--warning); }
+  .sync-dot.error { background: var(--danger); }
+
+  dialog.sync-dialog {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0;
+    width: min(92vw, 400px);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 12px 40px rgba(26, 23, 20, 0.18);
+  }
+  dialog.sync-dialog::backdrop { background: rgba(26, 23, 20, 0.35); }
+  .dlg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+  }
+  .dlg-close { border: none; background: none; font-size: 24px; line-height: 1; cursor: pointer; color: var(--muted); }
+  .dlg-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .dlg-body > div { display: flex; flex-direction: column; gap: 10px; }
+  .dlg-body p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .dlg-body .btn { align-self: flex-start; }
+  .dlg-row { flex-direction: row !important; flex-wrap: wrap; }
+  .dlg-msg { font-size: 13px; min-height: 18px; color: var(--muted); }
+  .dlg-msg.err { color: var(--danger); }
+  .dlg-msg.ok { color: var(--success); }
+  .hidden { display: none !important; }
+
+  /* Phones and small tablets */
+  @supports (padding: env(safe-area-inset-top)) {
+    .app-header { padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top)); }
+  }
+  @media (max-width: 860px) {
+    .app-header {
+      height: auto;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+      position: static;
+    }
+    .header-actions { flex-wrap: wrap; justify-content: center; }
+    .main-layout { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 0; }
+    .right-col { order: -1; }
+    .month-nav .month-label { min-width: 140px; padding: 8px 12px; }
+    .col-heads { display: none; }
+    .data-row.sub-grid, .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .data-row > :first-child { grid-column: 1 / -1; }
+    .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
+  }
 </style>
 </head>
 <body>
@@ -363,6 +433,8 @@
     <button onclick="changeMonth(1)">&#8594;</button>
   </div>
   <div class="header-actions">
+    <button class="btn" id="installBtn" hidden onclick="installApp()">Install app</button>
+    <button class="btn btn-sync" id="syncBtn" hidden onclick="openSync()"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Sync</span></button>
     <button class="btn" onclick="clearMonth()">Clear month</button>
     <button class="btn btn-accent" onclick="saveData()">Save</button>
   </div>
@@ -456,8 +528,35 @@
   </div>
 </div>
 
+<dialog class="sync-dialog" id="syncDialog">
+  <div class="dlg-head">
+    <span>Sync across devices</span>
+    <button class="dlg-close" onclick="closeSync()" aria-label="Close">&times;</button>
+  </div>
+  <div class="dlg-body">
+    <div id="syncSignedOut">
+      <p>Sign in with your email to keep your budget on all your devices. We'll email you a sign-in link and a code. No password needed.</p>
+      <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
+      <button class="btn btn-accent" onclick="sendCode()">Email me a sign-in code</button>
+      <div id="syncCodeRow" class="hidden">
+        <input type="text" id="syncCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" maxlength="10">
+        <button class="btn btn-accent" onclick="verifyCode()">Verify code</button>
+      </div>
+    </div>
+    <div id="syncSignedIn" class="hidden">
+      <p id="syncWho"></p>
+      <div class="dlg-row">
+        <button class="btn" onclick="syncAll(true)">Sync now</button>
+        <button class="btn" onclick="signOut()">Sign out</button>
+      </div>
+    </div>
+    <div class="dlg-msg" id="syncMsg"></div>
+  </div>
+</dialog>
+
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const BILL_NAMES = ["WiFi","Water","Gas","Electricity","Rent","Car insurance","Phone bill","Other"];
@@ -547,6 +646,7 @@ function setFormData(data) {
 function loadMonth() {
   document.getElementById('monthLabel').textContent = MONTHS[currentMonth] + ' ' + currentYear;
   buildRows();
+  document.getElementById('incomeInput').value = '';
   const saved = localStorage.getItem(monthKey(currentYear, currentMonth));
   if (saved) {
     try { setFormData(JSON.parse(saved)); } catch(e) {}
@@ -555,15 +655,40 @@ function loadMonth() {
   }
 }
 
+function formIsEmpty(f) {
+  return !f.income && f.subs.every(s => !s.name && !s.date && !s.amt) && f.bills.every(b => !b.date && !b.amt);
+}
+
+function readRecord(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+// Saves the current month only when something actually changed, and stamps the edit time so sync can pick the newest copy
+function persist() {
+  const key = monthKey(currentYear, currentMonth);
+  const form = getFormData();
+  const prev = readRecord(key);
+  if (!prev && formIsEmpty(form)) return false;
+  if (prev && JSON.stringify({ subs: prev.subs, bills: prev.bills, income: prev.income }) === JSON.stringify(form)) return false;
+  const rec = { ...form, updatedAt: Date.now() };
+  localStorage.setItem(key, JSON.stringify(rec));
+  renderHistory();
+  queuePush(key, rec);
+  return true;
+}
+
 function saveData() {
-  localStorage.setItem(monthKey(currentYear, currentMonth), JSON.stringify(getFormData()));
+  persist();
   renderHistory();
   showToast('Saved!');
+  if (sbUser) syncAll();
 }
 
 function autoSave() {
-  localStorage.setItem(monthKey(currentYear, currentMonth), JSON.stringify(getFormData()));
-  renderHistory();
+  persist();
 }
 
 function recalc() {
@@ -595,7 +720,9 @@ function recalc() {
 
 function clearMonth() {
   if (!confirm('Clear all data for ' + MONTHS[currentMonth] + ' ' + currentYear + '?')) return;
-  localStorage.removeItem(monthKey(currentYear, currentMonth));
+  const key = monthKey(currentYear, currentMonth);
+  localStorage.removeItem(key);
+  queuePush(key, { deleted: true, updatedAt: Date.now() });
   buildRows();
   document.getElementById('incomeInput').value = '';
   recalc();
@@ -647,14 +774,239 @@ function renderHistory() {
   });
 }
 
-function showToast(msg) {
+let toastTimer;
+function showToast(msg, ms) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), ms || 2000);
 }
 
+/* ---------- Install as an app ---------- */
+let deferredPrompt = null;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!isStandalone) document.getElementById('installBtn').hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBtn').hidden = true;
+  deferredPrompt = null;
+  showToast('Installed!');
+});
+if (isIOS && !isStandalone) document.getElementById('installBtn').hidden = false;
+
+async function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('installBtn').hidden = true;
+  } else {
+    showToast('To install: tap the Share button, then "Add to Home Screen".', 6000);
+  }
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+/* ---------- Optional cloud sync (Supabase) ---------- */
+const CFG = window.BUDGET_CONFIG || {};
+const SYNC_ENABLED = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+let sb = null, sbUser = null, lastSync = 0, syncBusy = false;
+const pushTimers = {};
+const el = id => document.getElementById(id);
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+function setMsg(text, cls) {
+  const m = el('syncMsg');
+  m.textContent = text || '';
+  m.className = 'dlg-msg' + (cls ? ' ' + cls : '');
+}
+
+function setSyncStatus(state) {
+  el('syncDot').className = 'sync-dot' + (sbUser ? ' ' + state : '');
+  el('syncLabel').textContent = !sbUser ? 'Sync' : state === 'syncing' ? 'Syncing…' : state === 'error' ? 'Sync issue' : 'Synced';
+}
+
+function setUser(u) {
+  const changed = (u ? u.id : null) !== (sbUser ? sbUser.id : null);
+  sbUser = u || null;
+  el('syncSignedOut').classList.toggle('hidden', !!sbUser);
+  el('syncSignedIn').classList.toggle('hidden', !sbUser);
+  if (sbUser) el('syncWho').textContent = 'Signed in as ' + sbUser.email + '.';
+  setSyncStatus(sbUser ? 'syncing' : 'synced');
+  return changed;
+}
+
+async function initSync() {
+  if (!SYNC_ENABLED) return;
+  el('syncBtn').hidden = false;
+  try {
+    await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+    sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    const { data } = await sb.auth.getSession();
+    if (setUser(data.session ? data.session.user : null) && sbUser) syncAll();
+    sb.auth.onAuthStateChange((evt, session) => {
+      if (setUser(session ? session.user : null) && sbUser) {
+        syncAll();
+        if (el('syncDialog').open) setTimeout(closeSync, 700);
+      }
+    });
+  } catch (e) {
+    setSyncStatus('error');
+  }
+}
+
+function openSync() { setMsg(''); el('syncDialog').showModal(); }
+function closeSync() { el('syncDialog').close(); }
+
+async function sendCode() {
+  if (!sb) { setMsg('Sync is still loading. Check your connection and try again.', 'err'); return; }
+  const email = el('syncEmail').value.trim();
+  if (!email) { setMsg('Enter your email first.', 'err'); return; }
+  setMsg('Sending…');
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
+  });
+  if (error) { setMsg(error.message, 'err'); return; }
+  el('syncCodeRow').classList.remove('hidden');
+  setMsg('Check your email. Tap the link, or type the code here.', 'ok');
+}
+
+async function verifyCode() {
+  const email = el('syncEmail').value.trim();
+  const token = el('syncCode').value.trim();
+  if (!email || !token) { setMsg('Enter your email and the code.', 'err'); return; }
+  setMsg('Checking…');
+  const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+  if (error) setMsg(error.message, 'err');
+  else setMsg('Signed in.', 'ok');
+}
+
+async function signOut() {
+  if (!sb) return;
+  setMsg('Saving to your account…');
+  const ok = await syncAll();
+  if (!ok && !confirm('Your latest changes could not be saved to your account. Sign out and remove this device\'s copy anyway?')) { setMsg(''); return; }
+  if (ok && !confirm('Sign out? Your budget stays safe in your account and is removed from this device.')) { setMsg(''); return; }
+  Object.keys(pushTimers).forEach(k => clearTimeout(pushTimers[k]));
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('budget_')) keys.push(k);
+  }
+  keys.forEach(k => localStorage.removeItem(k));
+  await sb.auth.signOut();
+  loadMonth();
+  renderHistory();
+  setMsg('');
+  closeSync();
+  showToast('Signed out.');
+}
+
+function queuePush(key, rec) {
+  if (!sb || !sbUser) return;
+  clearTimeout(pushTimers[key]);
+  pushTimers[key] = setTimeout(() => pushRow(key, rec), 800);
+}
+
+async function pushRow(key, rec, rethrow) {
+  if (!sb || !sbUser) return;
+  const row = { user_id: sbUser.id, month_key: key, data: rec, updated_at: new Date(rec.updatedAt).toISOString() };
+  const { error } = await sb.from('budgets').upsert(row, { onConflict: 'user_id,month_key' });
+  if (error) {
+    if (rethrow) throw error;
+    setSyncStatus('error');
+    return;
+  }
+  if (!rethrow) setSyncStatus('synced');
+}
+
+// Pulls the account's months, keeps whichever copy was edited last, and pushes anything newer from this device
+async function syncAll(showMessage) {
+  if (!sb || !sbUser || syncBusy) return false;
+  syncBusy = true;
+  setSyncStatus('syncing');
+  try {
+    const { data: rows, error } = await sb.from('budgets').select('month_key,data,updated_at');
+    if (error) throw error;
+    const cloud = {};
+    (rows || []).forEach(r => { cloud[r.month_key] = { data: r.data, t: new Date(r.updated_at).getTime() }; });
+
+    const keys = new Set(Object.keys(cloud));
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('budget_')) keys.add(k);
+    }
+
+    const curKey = monthKey(currentYear, currentMonth);
+    let curChanged = false, listChanged = false;
+    const pushes = [];
+
+    keys.forEach(k => {
+      const local = readRecord(k);
+      const lt = local && local.updatedAt ? local.updatedAt : 0;
+      const c = cloud[k];
+      if (!c) {
+        if (local) {
+          const rec = { ...local, updatedAt: lt || Date.now() };
+          if (!lt) localStorage.setItem(k, JSON.stringify(rec));
+          pushes.push([k, rec]);
+        }
+        return;
+      }
+      if (!local || c.t > lt) {
+        if (c.data && c.data.deleted) {
+          if (local) { localStorage.removeItem(k); listChanged = true; if (k === curKey) curChanged = true; }
+        } else if (c.data && Array.isArray(c.data.subs)) {
+          localStorage.setItem(k, JSON.stringify(c.data));
+          listChanged = true;
+          if (k === curKey) curChanged = true;
+        }
+      } else if (lt > c.t) {
+        pushes.push([k, local]);
+      }
+    });
+
+    for (const [k, rec] of pushes) await pushRow(k, rec, true);
+    if (listChanged) renderHistory();
+    if (curChanged) loadMonth();
+    lastSync = Date.now();
+    setSyncStatus('synced');
+    if (showMessage) setMsg('Everything is up to date.', 'ok');
+    return true;
+  } catch (e) {
+    setSyncStatus('error');
+    if (showMessage) setMsg('Could not sync right now. Your changes are saved on this device and will sync later.', 'err');
+    return false;
+  } finally {
+    syncBusy = false;
+  }
+}
+
+window.addEventListener('online', () => { if (sbUser) syncAll(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && sbUser && Date.now() - lastSync > 30000) syncAll();
+});
+
 init();
+initSync();
 </script>
 </body>
 </html>
