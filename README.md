@@ -9,6 +9,7 @@ Live site: https://ajhoward96-ops.github.io/budget-tracker/
 - Subscriptions: tap "+ Add subscription" for each one (name, due date, amount)
 - Bills: tap "+ Add bill" and pick from a dropdown (WiFi, Water, Gas, Electricity, Rent, Car insurance, Phone bill, Other)
 - Live totals for subscriptions, bills, expenses, income and remaining balance
+- Repeating rows: tap the repeat button on a subscription, bill or savings entry and it appears in each new month until you turn it off
 - Savings: add or take out money each month; added savings come out of the remaining balance, and a running total shows up or down per month
 - Past months list with a quick balance for each
 - Installable (Add to Home Screen) and works offline

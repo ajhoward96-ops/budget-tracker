@@ -172,8 +172,8 @@
     gap: 8px;
     margin-bottom: 6px;
   }
-  .col-heads.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
-  .col-heads.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
+  .col-heads.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px 28px; }
+  .col-heads.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px 28px; }
 
   .col-head {
     font-size: 10px;
@@ -190,8 +190,8 @@
     margin-bottom: 6px;
     align-items: center;
   }
-  .data-row.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
-  .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
+  .data-row.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px 28px; }
+  .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px 28px; }
 
   input[type="text"],
   input[type="email"],
@@ -234,6 +234,19 @@
     border-radius: var(--radius-sm);
     cursor: pointer;
   }
+  .row-repeat {
+    width: 28px; height: 28px;
+    border: 2px solid transparent;
+    border-radius: 50%;
+    background: none;
+    font-size: 14px; line-height: 1;
+    cursor: pointer;
+    filter: grayscale(1);
+    opacity: 0.5;
+    transition: opacity 0.12s, background 0.12s;
+  }
+  .row-repeat:hover { opacity: 0.9; }
+  .row-repeat.on { background: var(--lime); border-color: var(--ink); filter: none; opacity: 1; }
   .row-remove:hover { color: var(--danger); background: var(--surface2); }
   .add-row {
     width: 100%;
@@ -651,8 +664,9 @@
     .right-col { order: -1; }
     .month-nav .month-label { min-width: 140px; padding: 8px 12px; }
     .col-heads { display: none; }
-    .data-row.sub-grid, .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px; }
+    .data-row.sub-grid, .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px 32px; }
     .data-row > :first-child { grid-column: 1 / -1; }
+    .data-row input[type="date"] { font-size: 13px; padding: 0 6px; }
     .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
   }
 </style>
@@ -710,10 +724,12 @@
         <span class="card-total-badge" id="subBadge">$0.00</span>
       </div>
       <div class="table-wrap">
+        <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
         <div class="col-heads sub-grid">
           <span class="col-head">Name</span>
           <span class="col-head">Due date</span>
           <span class="col-head right">Amount</span>
+          <span></span>
           <span></span>
         </div>
         <div id="subRows"></div>
@@ -729,10 +745,12 @@
         <span class="card-total-badge" id="billBadge">$0.00</span>
       </div>
       <div class="table-wrap">
+        <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
         <div class="col-heads bill-grid">
           <span class="col-head">Bill</span>
           <span class="col-head">Due date</span>
           <span class="col-head right">Amount</span>
+          <span></span>
           <span></span>
         </div>
         <div id="billRows"></div>
@@ -748,11 +766,12 @@
         <span class="card-total-badge" id="savBadge">$0.00</span>
       </div>
       <div class="table-wrap">
-        <p class="card-note">Money you add to savings comes out of your remaining balance. Money you take out goes back into it.</p>
+        <p class="card-note">Money you add to savings comes out of what's left to spend. Money you take out goes back into it. Tap 🔁 to repeat a row every month.</p>
         <div class="col-heads bill-grid">
           <span class="col-head">Type</span>
           <span class="col-head">Date</span>
           <span class="col-head right">Amount</span>
+          <span></span>
           <span></span>
         </div>
         <div id="savRows"></div>
@@ -896,7 +915,8 @@ function addSaving(v, focus) {
     </div>
     <input type="date" class="sav-date" value="${esc(v.date)}" onchange="autoSave()">
     <input type="number" class="sav-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
-    <button type="button" class="row-remove" aria-label="Remove savings entry" onclick="removeRow(this)">&times;</button>
+    <button type="button" class="row-repeat${v.repeat ? ' on' : ''}" aria-pressed="${v.repeat ? 'true' : 'false'}" aria-label="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" title="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" onclick="toggleRepeat(this)">🔁</button>
+    <button type="button" class="row-remove" aria-label="Remove from this month" title="Remove from this month" onclick="removeRow(this)">&times;</button>
   `;
   document.getElementById('savRows').appendChild(row);
   updateEmpty();
@@ -911,7 +931,8 @@ function addSub(v, focus) {
     <input type="text" class="sub-name" placeholder="Subscription name" value="${esc(v.name)}" oninput="autoSave()">
     <input type="date" class="sub-date" value="${esc(v.date)}" onchange="autoSave()">
     <input type="number" class="sub-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
-    <button type="button" class="row-remove" aria-label="Remove subscription" onclick="removeRow(this)">&times;</button>
+    <button type="button" class="row-repeat${v.repeat ? ' on' : ''}" aria-pressed="${v.repeat ? 'true' : 'false'}" aria-label="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" title="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" onclick="toggleRepeat(this)">🔁</button>
+    <button type="button" class="row-remove" aria-label="Remove from this month" title="Remove from this month" onclick="removeRow(this)">&times;</button>
   `;
   document.getElementById('subRows').appendChild(row);
   updateEmpty();
@@ -931,7 +952,8 @@ function addBill(v, focus) {
     </div>
     <input type="date" class="bill-date" value="${esc(v.date)}" onchange="autoSave()">
     <input type="number" class="bill-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
-    <button type="button" class="row-remove" aria-label="Remove bill" onclick="removeRow(this)">&times;</button>
+    <button type="button" class="row-repeat${v.repeat ? ' on' : ''}" aria-pressed="${v.repeat ? 'true' : 'false'}" aria-label="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" title="${v.repeat ? 'Repeats every month. Tap to stop.' : 'Repeat every month'}" onclick="toggleRepeat(this)">🔁</button>
+    <button type="button" class="row-remove" aria-label="Remove from this month" title="Remove from this month" onclick="removeRow(this)">&times;</button>
   `;
   document.getElementById('billRows').appendChild(row);
   updateEmpty();
@@ -943,6 +965,21 @@ function billTypeChanged(sel) {
   label.hidden = sel.value !== 'Other';
   if (!label.hidden) label.focus();
   autoSave();
+}
+
+function toggleRepeat(btn) {
+  const on = btn.getAttribute('aria-pressed') !== 'true';
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.classList.toggle('on', on);
+  const text = on ? 'Repeats every month. Tap to stop.' : 'Repeat every month';
+  btn.title = text;
+  btn.setAttribute('aria-label', text);
+  autoSave();
+  if (on) showToast('Will repeat every month from now on.');
+}
+
+function rowRepeat(row) {
+  return row.querySelector('.row-repeat').getAttribute('aria-pressed') === 'true';
 }
 
 function removeRow(btn) {
@@ -957,7 +994,8 @@ function getFormData() {
     subs.push({
       name: row.querySelector('.sub-name').value,
       date: row.querySelector('.sub-date').value,
-      amt: row.querySelector('.sub-amt').value
+      amt: row.querySelector('.sub-amt').value,
+      repeat: rowRepeat(row)
     });
   });
   const bills = [];
@@ -966,7 +1004,8 @@ function getFormData() {
       type: row.querySelector('.bill-type').value,
       label: row.querySelector('.bill-label').value,
       date: row.querySelector('.bill-date').value,
-      amt: row.querySelector('.bill-amt').value
+      amt: row.querySelector('.bill-amt').value,
+      repeat: rowRepeat(row)
     });
   });
   const savings = [];
@@ -975,7 +1014,8 @@ function getFormData() {
       kind: row.querySelector('.sav-kind').value,
       label: row.querySelector('.sav-label').value,
       date: row.querySelector('.sav-date').value,
-      amt: row.querySelector('.sav-amt').value
+      amt: row.querySelector('.sav-amt').value,
+      repeat: rowRepeat(row)
     });
   });
   return { subs, bills, savings, income: document.getElementById('incomeInput').value };
@@ -984,18 +1024,19 @@ function getFormData() {
 // Turns any saved record (including older ones with 10 fixed subscription rows and 8 fixed bill rows) into the current shape and drops blank rows
 function normalizeRecord(rec) {
   const subs = (rec.subs || [])
-    .map(s => ({ name: s.name || '', date: s.date || '', amt: s.amt || '' }))
+    .map(s => ({ name: s.name || '', date: s.date || '', amt: s.amt || '', repeat: !!s.repeat }))
     .filter(s => s.name || s.date || s.amt);
   const bills = (rec.bills || [])
     .map((b, i) => ({
       type: b.type !== undefined ? (b.type || '') : (BILL_NAMES[i] || 'Other'),
       label: b.label || '',
       date: b.date || '',
-      amt: b.amt || ''
+      amt: b.amt || '',
+      repeat: !!b.repeat
     }))
     .filter(b => b.date || b.amt || b.label);
   const savings = (rec.savings || [])
-    .map(x => ({ kind: x.kind === 'out' ? 'out' : 'in', label: x.label || '', date: x.date || '', amt: x.amt || '' }))
+    .map(x => ({ kind: x.kind === 'out' ? 'out' : 'in', label: x.label || '', date: x.date || '', amt: x.amt || '', repeat: !!x.repeat }))
     .filter(x => x.date || x.amt || x.label);
   return { subs, bills, savings, income: rec.income || '' };
 }
@@ -1042,12 +1083,40 @@ function loadMonth() {
   document.getElementById('monthLabel').textContent = MONTHS[currentMonth] + ' ' + currentYear;
   buildRows();
   document.getElementById('incomeInput').value = '';
+  pendingTemplate = null;
   const saved = localStorage.getItem(monthKey(currentYear, currentMonth));
   if (saved) {
     try { setFormData(JSON.parse(saved)); } catch(e) {}
   } else {
-    recalc();
+    const tpl = recurringTemplate(currentYear, currentMonth);
+    if (tpl) {
+      // Shown right away, but only saved once you change something
+      pendingTemplate = JSON.stringify(normalizeRecord(tpl));
+      setFormData(tpl);
+      const n = tpl.subs.length + tpl.bills.length + tpl.savings.length;
+      showToast(n + (n === 1 ? ' repeating item' : ' repeating items') + ' added from earlier months.', 2600);
+    } else {
+      recalc();
+    }
   }
+}
+
+let pendingTemplate = null;
+
+function shiftDate(d, y, m) {
+  if (!d) return '';
+  const day = Math.min(parseInt(d.slice(8, 10)) || 1, new Date(y, m + 1, 0).getDate());
+  return y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+}
+
+// Rows marked as repeating in the closest earlier saved month, moved into the given month
+function recurringTemplate(y, m) {
+  const prior = savedMonths().filter(r => r.y < y || (r.y === y && r.m < m)).pop();
+  if (!prior) return null;
+  const rec = normalizeRecord(readRecord(prior.key));
+  const keep = list => list.filter(x => x.repeat).map(x => ({ ...x, date: shiftDate(x.date, y, m) }));
+  const t = { subs: keep(rec.subs), bills: keep(rec.bills), savings: keep(rec.savings), income: '' };
+  return t.subs.length + t.bills.length + t.savings.length ? t : null;
 }
 
 function formIsEmpty(f) {
@@ -1068,9 +1137,11 @@ function persist() {
   const form = normalizeRecord(getFormData());
   const prev = readRecord(key);
   if (!prev && formIsEmpty(form)) return false;
+  if (!prev && pendingTemplate && JSON.stringify(form) === pendingTemplate) return false;
   if (prev && JSON.stringify(normalizeRecord(prev)) === JSON.stringify(form)) return false;
   const rec = { ...form, updatedAt: Date.now() };
   localStorage.setItem(key, JSON.stringify(rec));
+  pendingTemplate = null;
   renderHistory();
   queuePush(key, rec);
   return true;
