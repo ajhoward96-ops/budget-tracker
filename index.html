@@ -372,6 +372,7 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: 0;
+    margin: auto;
     width: min(92vw, 400px);
     background: var(--surface);
     color: var(--text);
@@ -537,7 +538,7 @@
     <div id="syncSignedOut">
       <p id="syncIntro">Sign in with your email to keep your budget on all your devices. We'll email you a sign-in link. No password needed.</p>
       <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
-      <button class="btn btn-accent" onclick="sendCode()">Email me a sign-in code</button>
+      <button class="btn btn-accent" id="sendCodeBtn" onclick="sendCode()">Email me a sign-in link</button>
       <div id="syncCodeRow" class="hidden">
         <input type="text" id="syncCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from the email" maxlength="10">
         <button class="btn btn-accent" onclick="verifyCode()">Verify code</button>
@@ -856,7 +857,10 @@ function setUser(u) {
 async function initSync() {
   if (!SYNC_ENABLED) return;
   el('syncBtn').hidden = false;
-  if (CFG.USE_CODE) el('syncIntro').textContent = 'Sign in with your email to keep your budget on all your devices. We\'ll email you a sign-in link and a code. No password needed.';
+  if (CFG.USE_CODE) {
+    el('syncIntro').textContent = 'Sign in with your email to keep your budget on all your devices. We\'ll email you a sign-in link and a code. No password needed.';
+    el('sendCodeBtn').textContent = 'Email me a link and code';
+  }
   try {
     await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
     sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
