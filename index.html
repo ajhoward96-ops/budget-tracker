@@ -159,6 +159,13 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     color: var(--text);
   }
 
+  .badge-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  html .card-header .budget-input { width: 86px; min-width: 0; padding: 4px 10px; font-size: 0.8rem; border-radius: 999px; }
+  .budget-input { width: 84px; padding: 5px 8px; font: inherit; font-size: 0.8rem; border: 1.5px solid var(--border, #d9d3cb); border-radius: 999px; background: #fff; color: inherit; text-align: right; }
+  .budget-input:focus { outline: none; border-color: var(--accent); }
+  .card-header .card-total-badge.bd-green { background: #7fe3a0; color: #0f3a1f; }
+  .card-header .card-total-badge.bd-yellow { background: #ffd43b; color: #3d3000; }
+  .card-header .card-total-badge.bd-red { background: #ff5a5f; color: #fff; }
   .card-total-badge {
     font-size: 13px;
     font-weight: 600;
@@ -777,7 +784,10 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <div class="card card-sav">
       <div class="card-header">
         <span class="card-title"><span class="emo" aria-hidden="true">🐷</span> Savings</span>
-        <span class="card-total-badge" id="savBadge">$0.00</span>
+        <span class="badge-group">
+          <input type="number" class="budget-input" id="bud_sav" placeholder="Goal" min="0" step="1" aria-label="Monthly savings goal" title="Monthly savings goal" oninput="budgetChanged()">
+          <span class="card-total-badge" id="savBadge">$0.00</span>
+        </span>
       </div>
       <div class="table-wrap">
         <p class="card-note">Money you add to savings comes out of your remaining balance. Money you take out goes back into it. Tap 🔁 to repeat a row every month.</p>
@@ -798,7 +808,10 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <div class="card card-bills">
       <div class="card-header">
         <span class="card-title"><span class="emo" aria-hidden="true">🧾</span> Bills</span>
-        <span class="card-total-badge" id="billBadge">$0.00</span>
+        <span class="badge-group">
+          <input type="number" class="budget-input" id="bud_bill" placeholder="Budget" min="0" step="1" aria-label="Monthly budget for this category" title="Monthly budget for this category" oninput="budgetChanged()">
+          <span class="card-total-badge" id="billBadge">$0.00</span>
+        </span>
       </div>
       <div class="table-wrap">
         <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
@@ -819,7 +832,10 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <div class="card card-subs">
       <div class="card-header">
         <span class="card-title"><span class="emo" aria-hidden="true">🔁</span> Subscriptions</span>
-        <span class="card-total-badge" id="subBadge">$0.00</span>
+        <span class="badge-group">
+          <input type="number" class="budget-input" id="bud_sub" placeholder="Budget" min="0" step="1" aria-label="Monthly budget for this category" title="Monthly budget for this category" oninput="budgetChanged()">
+          <span class="card-total-badge" id="subBadge">$0.00</span>
+        </span>
       </div>
       <div class="table-wrap">
         <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
@@ -840,7 +856,10 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <div class="card card-shop">
       <div class="card-header">
         <span class="card-title"><span class="emo" aria-hidden="true">🛍️</span> Shopping</span>
-        <span class="card-total-badge" id="shopBadge">$0.00</span>
+        <span class="badge-group">
+          <input type="number" class="budget-input" id="bud_shop" placeholder="Budget" min="0" step="1" aria-label="Monthly budget for this category" title="Monthly budget for this category" oninput="budgetChanged()">
+          <span class="card-total-badge" id="shopBadge">$0.00</span>
+        </span>
       </div>
       <div class="table-wrap">
         <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
@@ -861,7 +880,10 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <div class="card card-ent">
       <div class="card-header">
         <span class="card-title"><span class="emo" aria-hidden="true">🎬</span> Entertainment</span>
-        <span class="card-total-badge" id="entBadge">$0.00</span>
+        <span class="badge-group">
+          <input type="number" class="budget-input" id="bud_ent" placeholder="Budget" min="0" step="1" aria-label="Monthly budget for this category" title="Monthly budget for this category" oninput="budgetChanged()">
+          <span class="card-total-badge" id="entBadge">$0.00</span>
+        </span>
       </div>
       <div class="table-wrap">
         <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
@@ -882,7 +904,10 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <div class="card card-misc">
       <div class="card-header">
         <span class="card-title"><span class="emo" aria-hidden="true">🧩</span> Miscellaneous</span>
-        <span class="card-total-badge" id="miscBadge">$0.00</span>
+        <span class="badge-group">
+          <input type="number" class="budget-input" id="bud_misc" placeholder="Budget" min="0" step="1" aria-label="Monthly budget for this category" title="Monthly budget for this category" oninput="budgetChanged()">
+          <span class="card-total-badge" id="miscBadge">$0.00</span>
+        </span>
       </div>
       <div class="table-wrap">
         <p class="card-note">Tap 🔁 on a row to repeat it every month. Tap it again to stop.</p>
@@ -1017,6 +1042,32 @@ function esc(v) {
   return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
+
+const BUDGET_KEYS = ['sub', 'bill', 'shop', 'ent', 'misc', 'sav'];
+function readBudgets() {
+  const b = {};
+  BUDGET_KEYS.forEach(k => { b[k] = document.getElementById('bud_' + k).value; });
+  return b;
+}
+function budgetChanged() { recalc(); autoSave(); }
+// Green: under the budget by more than $25. Yellow: within $25 of it. Red: over it.
+// Savings is a goal, so it works the other way round: green once reached, yellow within $25, red further short.
+function budgetColor(k, value, budget) {
+  const b = parseFloat(budget);
+  if (!b || b <= 0) return '';
+  if (k === 'sav') return value >= b ? 'bd-green' : (value >= b - 25 ? 'bd-yellow' : 'bd-red');
+  return value > b ? 'bd-red' : (value >= b - 25 ? 'bd-yellow' : 'bd-green');
+}
+function applyBudgetColors(values) {
+  const ids = { sub: 'subBadge', bill: 'billBadge', shop: 'shopBadge', ent: 'entBadge', misc: 'miscBadge', sav: 'savBadge' };
+  BUDGET_KEYS.forEach(k => {
+    const el = document.getElementById(ids[k]);
+    el.classList.remove('bd-green', 'bd-yellow', 'bd-red');
+    const c = budgetColor(k, values[k], document.getElementById('bud_' + k).value);
+    if (c) el.classList.add(c);
+  });
+}
+
 // Rows are added with the + buttons, so a new account starts with none
 function buildRows() {
   document.getElementById('subRows').innerHTML = '';
@@ -1025,6 +1076,7 @@ function buildRows() {
   document.getElementById('shopRows').innerHTML = '';
   document.getElementById('entRows').innerHTML = '';
   document.getElementById('miscRows').innerHTML = '';
+  BUDGET_KEYS.forEach(k => { document.getElementById('bud_' + k).value = ''; });
   updateEmpty();
 }
 
@@ -1178,7 +1230,7 @@ function getFormData() {
       repeat: rowRepeat(row)
     });
   });
-  return { subs, bills, savings, shopping, entertainment, miscellaneous, income: document.getElementById('incomeInput').value };
+  return { subs, bills, savings, shopping, entertainment, miscellaneous, income: document.getElementById('incomeInput').value, budgets: readBudgets() };
 }
 
 // Turns any saved record (including older ones with 10 fixed subscription rows and 8 fixed bill rows) into the current shape and drops blank rows
@@ -1204,7 +1256,9 @@ function normalizeRecord(rec) {
   const savings = (rec.savings || [])
     .map(x => ({ kind: x.kind === 'out' ? 'out' : 'in', label: x.label || '', date: x.date || '', amt: x.amt || '', repeat: !!x.repeat }))
     .filter(x => x.date || x.amt || x.label);
-  return { subs, bills, savings, shopping, entertainment, miscellaneous, income: rec.income || '' };
+  const budgets = {};
+  BUDGET_KEYS.forEach(k => { const v = (rec.budgets || {})[k]; budgets[k] = (v !== undefined && v !== null && parseFloat(v) > 0) ? String(v) : ''; });
+  return { subs, bills, savings, shopping, entertainment, miscellaneous, income: rec.income || '', budgets };
 }
 
 // Totals for one saved month. Savings added reduce the remaining balance, savings taken out raise it.
@@ -1245,6 +1299,7 @@ function setFormData(data) {
   rec.entertainment.forEach(x => addEnt(x));
   rec.miscellaneous.forEach(x => addMisc(x));
   document.getElementById('incomeInput').value = rec.income;
+  BUDGET_KEYS.forEach(k => { document.getElementById('bud_' + k).value = rec.budgets[k]; });
   recalc();
 }
 
@@ -1263,7 +1318,7 @@ function loadMonth() {
       pendingTemplate = JSON.stringify(normalizeRecord(tpl));
       setFormData(tpl);
       const n = tpl.subs.length + tpl.bills.length + tpl.savings.length + tpl.shopping.length + tpl.entertainment.length + tpl.miscellaneous.length;
-      showToast(n + (n === 1 ? ' repeating item' : ' repeating items') + ' added from earlier months.', 2600);
+      if (n) showToast(n + (n === 1 ? ' repeating item' : ' repeating items') + ' added from earlier months.', 2600);
     } else {
       recalc();
     }
@@ -1284,13 +1339,14 @@ function recurringTemplate(y, m) {
   if (!prior) return null;
   const rec = normalizeRecord(readRecord(prior.key));
   const keep = list => list.filter(x => x.repeat).map(x => ({ ...x, date: shiftDate(x.date, y, m) }));
-  const t = { subs: keep(rec.subs), bills: keep(rec.bills), savings: keep(rec.savings), shopping: keep(rec.shopping), entertainment: keep(rec.entertainment), miscellaneous: keep(rec.miscellaneous), income: '' };
-  return t.subs.length + t.bills.length + t.savings.length + t.shopping.length + t.entertainment.length + t.miscellaneous.length ? t : null;
+  const t = { subs: keep(rec.subs), bills: keep(rec.bills), savings: keep(rec.savings), shopping: keep(rec.shopping), entertainment: keep(rec.entertainment), miscellaneous: keep(rec.miscellaneous), income: '', budgets: rec.budgets };
+  const hasBudget = BUDGET_KEYS.some(k => rec.budgets[k]);
+  return t.subs.length + t.bills.length + t.savings.length + t.shopping.length + t.entertainment.length + t.miscellaneous.length || hasBudget ? t : null;
 }
 
 function formIsEmpty(f) {
   const n = normalizeRecord(f);
-  return !n.income && !n.subs.length && !n.bills.length && !n.savings.length && !n.shopping.length && !n.entertainment.length && !n.miscellaneous.length;
+  return !n.income && !n.subs.length && !n.bills.length && !n.savings.length && !n.shopping.length && !n.entertainment.length && !n.miscellaneous.length && !BUDGET_KEYS.some(k => n.budgets[k]);
 }
 
 function readRecord(key) {
@@ -1348,6 +1404,7 @@ function recalc() {
   savedMonths().forEach(r => { if (r.y < currentYear || (r.y === currentYear && r.m < currentMonth)) before += r.net; });
   const running = before + net;
   document.getElementById('savBadge').textContent = signed(net);
+  applyBudgetColors({ sub: sTotal, bill: bTotal, shop: shopTotal, ent: entTotal, misc: miscTotal, sav: net });
   document.getElementById('savMonth').textContent = signed(net);
   tone(document.getElementById('savBlock'), net);
   const totalEl = document.getElementById('savTotal');
