@@ -531,6 +531,7 @@
     <button class="btn btn-sync" id="syncBtn" hidden onclick="openSync()"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Sync</span></button>
     <button class="btn" onclick="clearMonth()">Clear month</button>
     <button class="btn btn-accent" onclick="saveData()">Save</button>
+    <button class="btn" id="logoutBtn" hidden onclick="signOut()">Log out</button>
   </div>
 </header>
 
@@ -1094,6 +1095,7 @@ function setUser(u) {
   el('gateLogin').classList.toggle('hidden', recovering);
   el('gateReset').classList.toggle('hidden', !recovering);
   el('syncSignedIn').classList.toggle('hidden', !sbUser);
+  el('logoutBtn').hidden = !sbUser;
   if (sbUser) el('syncWho').textContent = 'Signed in as ' + sbUser.email + '.';
   setSyncStatus(sbUser ? 'syncing' : 'synced');
   return changed;
