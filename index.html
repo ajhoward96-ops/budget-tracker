@@ -1062,6 +1062,7 @@ let sb = null, sbUser = null, lastSync = 0, syncBusy = false;
 // Opened from a "reset password" email: ask for a new password before showing the budget
 let recovering = /type=recovery/.test(location.hash);
 const pushTimers = {};
+let lastEditAt = 0;
 const el = id => document.getElementById(id);
 
 function loadScript(src) {
@@ -1210,6 +1211,7 @@ async function signOut() {
 
 function queuePush(key, rec) {
   if (!sb || !sbUser) return;
+  lastEditAt = Date.now();
   clearTimeout(pushTimers[key]);
   pushTimers[key] = setTimeout(() => pushRow(key, rec), 800);
 }
@@ -1289,6 +1291,13 @@ async function syncAll(showMessage) {
 }
 
 window.addEventListener('online', () => { if (sbUser) syncAll(); });
+// Automatic sync: edits upload a moment after you stop typing, and this pulls in changes made on other devices every minute
+// (skipped while you are in the middle of typing and while the tab is hidden)
+const AUTO_SYNC_MS = 60000;
+setInterval(() => {
+  if (sbUser && document.visibilityState === 'visible' && Date.now() - lastEditAt > 5000) syncAll();
+}, AUTO_SYNC_MS);
+window.addEventListener('focus', () => { if (sbUser && Date.now() - lastSync > 15000 && Date.now() - lastEditAt > 5000) syncAll(); });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && sbUser && Date.now() - lastSync > 30000) syncAll();
 });

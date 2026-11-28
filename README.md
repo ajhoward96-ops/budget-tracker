@@ -12,7 +12,7 @@ Live site: https://ajhoward96-ops.github.io/budget-tracker/
 - Savings: add or take out money each month; added savings come out of the remaining balance, and a running total shows up or down per month
 - Past months list with a quick balance for each
 - Installable (Add to Home Screen) and works offline
-- Optional log in (email and password) to sync across devices (see `SUPABASE_SETUP.md`)
+- Optional log in (email and password) with automatic sync across devices (see `SUPABASE_SETUP.md`)
 - Phone-friendly layout with the summary at the top
 
 ## How data is stored
