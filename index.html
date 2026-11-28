@@ -419,6 +419,8 @@
   .gate-title { font-family: 'DM Serif Display', serif; font-size: 26px; }
   .gate-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
   .gate-card input { height: 40px; font-size: 14px; }
+  .gate-card > div { display: flex; flex-direction: column; gap: 12px; }
+  .gate-link { align-self: flex-start; border: none; background: none; padding: 0; font: inherit; font-size: 13px; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .gate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .gate-actions .btn { height: 38px; }
 
@@ -451,12 +453,22 @@
 <div class="auth-gate" id="authGate">
   <div class="gate-card">
     <div class="gate-title">Budget Tracker</div>
-    <p id="syncIntro">Log in to see your budget. New here? Enter your email, choose a password and tap Create account.</p>
-    <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
-    <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key==='Enter')logIn()">
-    <div class="gate-actions">
-      <button class="btn btn-accent" id="logInBtn" onclick="logIn()">Log in</button>
-      <button class="btn" id="signUpBtn" onclick="signUp()">Create account</button>
+    <div id="gateLogin">
+      <p id="syncIntro">Log in to see your budget. Your username is your email address. New here? Enter your email, choose a password and tap Create account.</p>
+      <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
+      <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key==='Enter')logIn()">
+      <div class="gate-actions">
+        <button class="btn btn-accent" id="logInBtn" onclick="logIn()">Log in</button>
+        <button class="btn" id="signUpBtn" onclick="signUp()">Create account</button>
+      </div>
+      <button class="gate-link" id="forgotBtn" onclick="forgotPassword()">Forgot username or password?</button>
+    </div>
+    <div id="gateReset" class="hidden">
+      <p>Choose a new password for your account.</p>
+      <input type="password" id="newPass" placeholder="New password (at least 8 characters)" autocomplete="new-password" onkeydown="if(event.key==='Enter')saveNewPassword()">
+      <div class="gate-actions">
+        <button class="btn btn-accent" onclick="saveNewPassword()">Save new password</button>
+      </div>
     </div>
     <div class="dlg-msg" id="gateMsg"></div>
   </div>
@@ -851,6 +863,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 const CFG = window.BUDGET_CONFIG || {};
 const SYNC_ENABLED = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
 let sb = null, sbUser = null, lastSync = 0, syncBusy = false;
+// Opened from a "reset password" email: ask for a new password before showing the budget
+let recovering = /type=recovery/.test(location.hash);
 const pushTimers = {};
 const el = id => document.getElementById(id);
 
@@ -881,7 +895,9 @@ function setSyncStatus(state) {
 function setUser(u) {
   const changed = (u ? u.id : null) !== (sbUser ? sbUser.id : null);
   sbUser = u || null;
-  document.documentElement.classList.toggle('needs-login', SYNC_ENABLED && !sbUser);
+  document.documentElement.classList.toggle('needs-login', SYNC_ENABLED && (!sbUser || recovering));
+  el('gateLogin').classList.toggle('hidden', recovering);
+  el('gateReset').classList.toggle('hidden', !recovering);
   el('syncSignedIn').classList.toggle('hidden', !sbUser);
   if (sbUser) el('syncWho').textContent = 'Signed in as ' + sbUser.email + '.';
   setSyncStatus(sbUser ? 'syncing' : 'synced');
@@ -897,6 +913,7 @@ async function initSync() {
     const { data } = await sb.auth.getSession();
     if (setUser(data.session ? data.session.user : null) && sbUser) syncAll();
     sb.auth.onAuthStateChange((evt, session) => {
+      if (evt === 'PASSWORD_RECOVERY') recovering = true;
       if (setUser(session ? session.user : null) && sbUser) {
         syncAll();
         if (el('syncDialog').open) setTimeout(closeSync, 700);
@@ -930,6 +947,31 @@ async function logIn() {
   }
   el('syncPass').value = '';
   setMsg('Logged in.', 'ok');
+}
+
+async function forgotPassword() {
+  if (!sb) { setMsg('Still loading. Check your connection and try again.', 'err'); return; }
+  const email = el('syncEmail').value.trim();
+  if (!email) { setMsg('Type the email for your account above, then tap this again.', 'err'); return; }
+  setMsg('Sending…');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) { setMsg(error.message, 'err'); return; }
+  setMsg('If that email has an account, a link to reset your password is on its way. Open it on this device.', 'ok');
+}
+
+async function saveNewPassword() {
+  const password = el('newPass').value;
+  if (password.length < 8) { setMsg('Choose a password with at least 8 characters.', 'err'); return; }
+  setMsg('Saving…');
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) { setMsg(error.message, 'err'); return; }
+  el('newPass').value = '';
+  recovering = false;
+  history.replaceState(null, '', location.pathname);
+  setUser(sbUser);
+  syncAll();
+  setMsg('');
+  showToast('Password updated.');
 }
 
 async function signUp() {
