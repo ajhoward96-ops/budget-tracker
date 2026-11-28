@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#2d5a3d">
+<meta name="theme-color" content="#e7e0ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Budget">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<title>Monthly Budget Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>Budget Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f5f2ee;
@@ -469,6 +469,170 @@
   .gate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .gate-actions .btn { height: 38px; }
 
+  /* ---------- Fun theme: loud colour, chunky outlines, hard shadows ---------- */
+  :root {
+    --ink: #1b1340;
+    --bg: #e7e0ff;
+    --surface: #ffffff;
+    --surface2: #f5f1ff;
+    --border: #d5ccf7;
+    --border2: #b6a9ee;
+    --text: #1b1340;
+    --muted: #5f568c;
+    --accent: #5a3df0;
+    --accent-light: #ece7ff;
+    --success: #0b6b43;
+    --success-light: #dff9a8;
+    --danger: #c41f64;
+    --danger-light: #ffd6e7;
+    --warning: #7a5200;
+    --warning-light: #ffefaa;
+    --pink: #ff6fae;
+    --lime: #c6f45a;
+    --sun: #ffd43b;
+    --sky: #86c9ff;
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+  body { font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; }
+  .app-title, .month-nav .month-label, .card-title, .summary-header, .history-header, .dlg-head, .gate-title, .metric-value, .income-row input {
+    font-family: 'Bricolage Grotesque', 'Figtree', sans-serif;
+  }
+
+  .app-header { background: var(--bg); border-bottom: 2px solid var(--ink); }
+  .app-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  .app-title::before {
+    content: '$';
+    display: inline-grid; place-items: center;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--lime);
+    border: 2px solid var(--ink);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-size: 18px; font-weight: 800;
+    transform: rotate(-8deg);
+  }
+  .month-nav { background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink); }
+  .month-nav button { color: var(--ink); font-weight: 700; }
+  .month-nav button:hover { background: var(--sun); color: var(--ink); }
+  .month-nav .month-label { font-weight: 700; font-size: 17px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+
+  .btn {
+    font-family: 'Figtree', sans-serif;
+    font-weight: 700;
+    padding: 8px 18px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
+  }
+  .btn:hover { background: var(--surface2); transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+  .btn-accent { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+  .btn-accent:hover { background: #ffe066; }
+  .btn:focus-visible, .add-row:focus-visible, .row-remove:focus-visible, .gate-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sync-dot { border: 1.5px solid var(--ink); }
+  .sync-dot.synced { background: var(--lime); }
+  .sync-dot.syncing { background: var(--sun); }
+  .sync-dot.error { background: var(--pink); }
+
+  .card, .summary-card, .history-card { border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--ink); }
+  .card-header, .summary-header, .history-header { border-bottom: 2px solid var(--ink); }
+  .card-header { background: var(--surface2); }
+  .card-subs .card-header { background: var(--pink); }
+  .card-bills .card-header { background: var(--sky); }
+  .card-sav .card-header { background: var(--lime); }
+  .summary-header { background: var(--sun); }
+  .history-header { background: var(--surface2); }
+  .card-title, .summary-header, .history-header { font-weight: 800; font-size: 19px; letter-spacing: -0.2px; }
+  .card-title .emo { display: inline-block; margin-right: 4px; }
+  .card-total-badge { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); font-weight: 700; }
+
+  .col-head { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select.bill-type, select.sav-kind {
+    border: 2px solid var(--border2);
+    border-radius: var(--radius-sm);
+    height: 38px;
+    font-family: 'Figtree', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  input:focus, select.bill-type:focus, select.sav-kind:focus { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 3px rgba(90, 61, 240, 0.28); }
+  .add-row { border: 2px dashed var(--accent); border-radius: var(--radius-sm); height: 40px; font-family: 'Figtree', sans-serif; font-weight: 700; font-size: 14px; color: var(--accent); }
+  .add-row:hover { background: var(--accent-light); }
+  .row-remove { color: var(--muted); font-size: 22px; border-radius: 50%; }
+  .row-remove:hover { color: var(--ink); background: var(--pink); }
+  .empty-hint { color: var(--muted); font-size: 14px; }
+  .card-note { font-size: 13px; }
+
+  .summary-body { padding: 16px; }
+  .metric-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .metric-block { border: 2px solid var(--ink); border-radius: 14px; background: var(--surface); padding: 10px 12px; margin-bottom: 0; }
+  .metric-value { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  .metric-block.success { background: var(--success-light); border-color: var(--ink); }
+  .metric-block.danger { background: var(--danger-light); border-color: var(--ink); }
+  .metric-block.warning { background: var(--warning-light); border-color: var(--ink); }
+  .metric-block.success .metric-value { color: var(--success); }
+  .metric-block.danger .metric-value { color: var(--danger); }
+  .metric-block.warning .metric-value { color: var(--warning); }
+  .metric-sub { color: var(--muted); font-size: 12px; }
+
+  .metric-block.hero { padding: 16px 16px 14px; border-radius: 20px; background: var(--surface2); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.2deg); margin-bottom: 18px; }
+  .metric-block.hero .metric-label { font-size: 14px; color: var(--ink); font-weight: 700; }
+  .metric-block.hero .metric-value { font-size: 46px; line-height: 1.05; color: var(--ink); letter-spacing: -1.5px; }
+  .metric-block.hero .metric-sub { color: var(--ink); opacity: 0.8; font-size: 13px; }
+  .metric-block.hero.success { background: var(--lime); }
+  .metric-block.hero.danger { background: var(--pink); }
+  .metric-block.hero.warning { background: var(--sun); }
+  .metric-block.hero.success .metric-value, .metric-block.hero.danger .metric-value, .metric-block.hero.warning .metric-value { color: var(--ink); }
+
+  .income-label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  .income-row { margin-bottom: 14px; }
+  .income-prefix { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; color: var(--ink); }
+  .income-row input { height: 42px; font-size: 20px; font-weight: 700; border-radius: var(--radius-sm); border: 2px solid var(--ink); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .stat-grid .metric-value { font-size: 19px; }
+  .metric-block.stash { background: var(--sky); }
+  .metric-block.stash .metric-value { color: var(--ink); font-size: 28px; }
+  .metric-block.stash.success { background: var(--lime); }
+  .metric-block.stash.success .metric-value { color: var(--ink); }
+  .metric-block.stash .metric-sub { color: var(--ink); opacity: 0.75; }
+  .metric-value.pop { animation: pop 0.45s cubic-bezier(.3, 1.6, .5, 1); display: inline-block; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-2deg); } 100% { transform: scale(1); } }
+
+  .history-card { margin-bottom: 1.25rem; }
+  .history-list { padding: 6px 16px 8px; }
+  .history-item { border-bottom: 2px dashed var(--border); padding: 8px 0; }
+  .hist-month { font-weight: 700; font-size: 14px; }
+  .hist-sub { font-size: 12px; }
+  .hist-bal { border: 2px solid var(--ink); font-weight: 700; font-size: 13px; padding: 2px 10px; color: var(--ink); }
+  .hist-bal.pos { background: var(--lime); color: var(--ink); }
+  .hist-bal.neg { background: var(--pink); color: var(--ink); }
+  .hist-bal.zero { background: var(--surface2); color: var(--ink); }
+  .hist-sub .up { color: var(--success); }
+  .hist-sub .down { color: var(--danger); }
+
+  .auth-gate { background: var(--bg); }
+  .gate-card { border: 2px solid var(--ink); border-radius: 24px; box-shadow: 6px 6px 0 var(--ink); padding: 28px 24px 24px; }
+  .gate-title { font-size: 32px; font-weight: 800; letter-spacing: -1px; display: flex; align-items: center; gap: 10px; }
+  .gate-title::before { content: '$'; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-size: 22px; transform: rotate(-8deg); }
+  .gate-card p { font-size: 14px; color: var(--muted); }
+  .gate-card input { height: 44px; font-size: 15px; }
+  .gate-link { font-family: 'Figtree', sans-serif; font-weight: 600; color: var(--accent); }
+  .dlg-msg.err { color: var(--danger); font-weight: 600; }
+  .dlg-msg.ok { color: var(--success); font-weight: 600; }
+
+  dialog.sync-dialog { border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
+  .dlg-head { background: var(--sun); border-bottom: 2px solid var(--ink); font-weight: 800; font-size: 18px; }
+  .toast { background: var(--ink); color: var(--lime); font-weight: 700; border-radius: 999px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .metric-value.pop { animation: none; }
+    .btn { transition: none; }
+  }
+
   /* Phones and small tablets */
   @supports (padding: env(safe-area-inset-top)) {
     .app-header { padding-top: env(safe-area-inset-top); height: calc(64px + env(safe-area-inset-top)); }
@@ -499,7 +663,7 @@
   <div class="gate-card">
     <div class="gate-title">Budget Tracker</div>
     <div id="gateLogin">
-      <p id="syncIntro">Log in to see your budget. Your username is your email address. New here? Enter your email, choose a password and tap Create account.</p>
+      <p id="syncIntro">Log in to see where your money is going. Your username is your email. New here? Pick a password and tap Create account.</p>
       <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
       <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key==='Enter')logIn()">
       <div class="gate-actions">
@@ -540,9 +704,9 @@
   <div class="left-col">
 
     <!-- Subscriptions -->
-    <div class="card">
+    <div class="card card-subs">
       <div class="card-header">
-        <span class="card-title">Subscriptions</span>
+        <span class="card-title"><span class="emo" aria-hidden="true">🔁</span> Subscriptions</span>
         <span class="card-total-badge" id="subBadge">$0.00</span>
       </div>
       <div class="table-wrap">
@@ -553,15 +717,15 @@
           <span></span>
         </div>
         <div id="subRows"></div>
-        <div class="empty-hint" id="subEmpty">No subscriptions yet.</div>
+        <div class="empty-hint" id="subEmpty">Nothing here yet. Add the first subscription.</div>
         <button type="button" class="add-row" onclick="addSub({}, true)">+ Add subscription</button>
       </div>
     </div>
 
     <!-- Bills -->
-    <div class="card">
+    <div class="card card-bills">
       <div class="card-header">
-        <span class="card-title">Bills</span>
+        <span class="card-title"><span class="emo" aria-hidden="true">🧾</span> Bills</span>
         <span class="card-total-badge" id="billBadge">$0.00</span>
       </div>
       <div class="table-wrap">
@@ -572,15 +736,15 @@
           <span></span>
         </div>
         <div id="billRows"></div>
-        <div class="empty-hint" id="billEmpty">No bills yet.</div>
+        <div class="empty-hint" id="billEmpty">Nothing here yet. Add the first bill.</div>
         <button type="button" class="add-row" onclick="addBill({}, true)">+ Add bill</button>
       </div>
     </div>
 
     <!-- Savings -->
-    <div class="card">
+    <div class="card card-sav">
       <div class="card-header">
-        <span class="card-title">Savings</span>
+        <span class="card-title"><span class="emo" aria-hidden="true">🐷</span> Savings</span>
         <span class="card-total-badge" id="savBadge">$0.00</span>
       </div>
       <div class="table-wrap">
@@ -592,7 +756,7 @@
           <span></span>
         </div>
         <div id="savRows"></div>
-        <div class="empty-hint" id="savEmpty">No savings activity yet.</div>
+        <div class="empty-hint" id="savEmpty">Nothing here yet. Add what you put aside.</div>
         <button type="button" class="add-row" onclick="addSaving({}, true)">+ Add savings entry</button>
       </div>
     </div>
@@ -603,45 +767,41 @@
   <div class="right-col">
 
     <div class="summary-card">
-      <div class="summary-header">Monthly Summary</div>
+      <div class="summary-header">This month</div>
       <div class="summary-body">
 
-        <div class="metric-block">
-          <div class="metric-label">Subscriptions total</div>
-          <div class="metric-value" id="subTotal">$0.00</div>
+        <div class="metric-block hero" id="balanceBlock">
+          <div class="metric-label" id="balanceLabel">Left to spend</div>
+          <div class="metric-value" id="balance">$0.00</div>
+          <div class="metric-sub" id="balanceNote">after bills, subscriptions and savings</div>
         </div>
 
-        <div class="metric-block">
-          <div class="metric-label">Bills total</div>
-          <div class="metric-value" id="billTotal">$0.00</div>
-        </div>
-
-        <div class="metric-block">
-          <div class="metric-label">Total expenses</div>
-          <div class="metric-value" id="expTotal">$0.00</div>
-        </div>
-
-        <div class="metric-block" id="savBlock">
-          <div class="metric-label">Savings this month</div>
-          <div class="metric-value" id="savMonth">$0.00</div>
-        </div>
-
-        <div class="divider"></div>
-
-        <div class="metric-label" style="margin-bottom:6px;">Monthly income</div>
+        <label class="income-label" for="incomeInput">Income this month</label>
         <div class="income-row">
           <span class="income-prefix">$</span>
           <input type="number" id="incomeInput" placeholder="0.00" min="0" step="0.01" oninput="recalc()">
         </div>
 
-        <div class="metric-block" id="balanceBlock">
-          <div class="metric-label">Remaining balance</div>
-          <div class="metric-value" id="balance">$0.00</div>
+        <div class="stat-grid">
+          <div class="metric-block">
+            <div class="metric-label">Subscriptions</div>
+            <div class="metric-value" id="subTotal">$0.00</div>
+          </div>
+          <div class="metric-block">
+            <div class="metric-label">Bills</div>
+            <div class="metric-value" id="billTotal">$0.00</div>
+          </div>
+          <div class="metric-block">
+            <div class="metric-label">Total spent</div>
+            <div class="metric-value" id="expTotal">$0.00</div>
+          </div>
+          <div class="metric-block" id="savBlock">
+            <div class="metric-label">Saved this month</div>
+            <div class="metric-value" id="savMonth">$0.00</div>
+          </div>
         </div>
 
-        <div class="divider"></div>
-
-        <div class="metric-block" id="savTotalBlock">
+        <div class="metric-block stash" id="savTotalBlock">
           <div class="metric-label">Total savings</div>
           <div class="metric-value" id="savTotal">$0.00</div>
           <div class="metric-sub" id="savTotalNote">through this month</div>
@@ -942,7 +1102,7 @@ function recalc() {
 
   const fmt = n => (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const signed = n => n > 0 ? '\u25B2 +' + fmt(n) : n < 0 ? '\u25BC ' + fmt(n) : fmt(n);
-  const tone = (el, n) => { el.className = 'metric-block' + (n > 0 ? ' success' : n < 0 ? ' danger' : ''); };
+  const tone = (el, n) => { el.classList.remove('success', 'danger'); if (n > 0) el.classList.add('success'); else if (n < 0) el.classList.add('danger'); };
   // Savings carried in from earlier months, plus this month's change
   let before = 0;
   savedMonths().forEach(r => { if (r.y < currentYear || (r.y === currentYear && r.m < currentMonth)) before += r.net; });
@@ -950,7 +1110,12 @@ function recalc() {
   document.getElementById('savBadge').textContent = signed(net);
   document.getElementById('savMonth').textContent = signed(net);
   tone(document.getElementById('savBlock'), net);
-  document.getElementById('savTotal').textContent = fmt(running);
+  const totalEl = document.getElementById('savTotal');
+  const newTotal = fmt(running);
+  if (totalEl.textContent !== newTotal && totalEl.textContent !== '$0.00') {
+    totalEl.classList.remove('pop'); void totalEl.offsetWidth; totalEl.classList.add('pop');
+  }
+  totalEl.textContent = newTotal;
   document.getElementById('savTotalNote').textContent = (net > 0 ? 'up ' + fmt(net) : net < 0 ? 'down ' + fmt(-net) : 'no change') + ' this month, through ' + MONTHS[currentMonth] + ' ' + currentYear;
   tone(document.getElementById('savTotalBlock'), running > 0 ? 1 : 0);
 
@@ -959,10 +1124,12 @@ function recalc() {
   document.getElementById('billTotal').textContent = fmt(bTotal);
   document.getElementById('billBadge').textContent = fmt(bTotal);
   document.getElementById('expTotal').textContent = fmt(exp);
-  document.getElementById('balance').textContent = fmt(bal);
+  document.getElementById('balance').textContent = fmt(Math.abs(bal));
 
   const block = document.getElementById('balanceBlock');
-  block.className = 'metric-block';
+  block.className = 'metric-block hero';
+  document.getElementById('balanceLabel').textContent = bal < 0 ? 'Over budget by' : 'Left to spend';
+  document.getElementById('balanceNote').textContent = bal < 0 ? 'time to trim something' : 'after bills, subscriptions and savings';
   if (income > 0) {
     if (bal > 0) block.classList.add('success');
     else if (bal < 0) block.classList.add('danger');
