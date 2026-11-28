@@ -9,6 +9,7 @@ Live site: https://ajhoward96-ops.github.io/budget-tracker/
 - Subscriptions: tap "+ Add subscription" for each one (name, due date, amount)
 - Bills: tap "+ Add bill" and pick from a dropdown (WiFi, Water, Gas, Electricity, Rent, Car insurance, Phone bill, Other)
 - Live totals for subscriptions, bills, expenses, income and remaining balance
+- Savings: add or take out money each month; added savings come out of the remaining balance, and a running total shows up or down per month
 - Past months list with a quick balance for each
 - Installable (Add to Home Screen) and works offline
 - Optional log in (email and password) to sync across devices (see `SUPABASE_SETUP.md`)
