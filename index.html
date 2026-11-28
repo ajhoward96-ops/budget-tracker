@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script>
+// Pick the saved look before anything paints (Fun is the default)
+try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') === 'classic' ? 'classic' : 'fun'; } catch (e) { document.documentElement.dataset.theme = 'fun'; }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#e7e0ff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,7 +15,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Budget Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f5f2ee;
@@ -246,7 +250,7 @@
     transition: opacity 0.12s, background 0.12s;
   }
   .row-repeat:hover { opacity: 0.9; }
-  .row-repeat.on { background: var(--lime); border-color: var(--ink); filter: none; opacity: 1; }
+  .row-repeat.on { background: var(--accent-light); border-color: var(--accent); filter: none; opacity: 1; }
   .row-remove:hover { color: var(--danger); background: var(--surface2); }
   .add-row {
     width: 100%;
@@ -482,8 +486,21 @@
   .gate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .gate-actions .btn { height: 38px; }
 
-  /* ---------- Fun theme: loud colour, chunky outlines, hard shadows ---------- */
-  :root {
+  /* Look switcher and shared bits used by both looks */
+  .theme-toggle { display: inline-flex; border: 1px solid var(--border2); border-radius: 999px; overflow: hidden; background: var(--surface); }
+  .theme-toggle button { border: none; background: none; padding: 7px 13px; font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .theme-toggle button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .theme-toggle button:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .gate-theme { align-self: flex-start; margin-top: 4px; }
+  .gate-card > .theme-toggle { flex-direction: row; gap: 0; }
+  .gate-card > .gate-title { flex-direction: row; gap: 10px; }
+  .emo { display: none; }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .income-label { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 6px; }
+  .stat-grid .metric-block { margin-bottom: 10px; }
+
+  /* ---------- Fun theme: loud colour, chunky outlines, hard shadows (only when data-theme="fun") ---------- */
+  html[data-theme="fun"] {
     --ink: #1b1340;
     --bg: #e7e0ff;
     --surface: #ffffff;
@@ -507,14 +524,21 @@
     --radius: 18px;
     --radius-sm: 12px;
   }
-  body { font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; }
-  .app-title, .month-nav .month-label, .card-title, .summary-header, .history-header, .dlg-head, .gate-title, .metric-value, .income-row input {
+  html[data-theme="fun"] body { font-family: 'Figtree', system-ui, sans-serif; font-size: 15px; }
+  html[data-theme="fun"] .app-title,
+  html[data-theme="fun"] .month-nav .month-label,
+  html[data-theme="fun"] .card-title,
+  html[data-theme="fun"] .summary-header,
+  html[data-theme="fun"] .history-header,
+  html[data-theme="fun"] .dlg-head,
+  html[data-theme="fun"] .gate-title,
+  html[data-theme="fun"] .metric-value,
+  html[data-theme="fun"] .income-row input {
     font-family: 'Bricolage Grotesque', 'Figtree', sans-serif;
   }
-
-  .app-header { background: var(--bg); border-bottom: 2px solid var(--ink); }
-  .app-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
-  .app-title::before {
+  html[data-theme="fun"] .app-header { background: var(--bg); border-bottom: 2px solid var(--ink); }
+  html[data-theme="fun"] .app-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+  html[data-theme="fun"] .app-title::before {
     content: '$';
     display: inline-grid; place-items: center;
     width: 32px; height: 32px;
@@ -525,12 +549,11 @@
     font-size: 18px; font-weight: 800;
     transform: rotate(-8deg);
   }
-  .month-nav { background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink); }
-  .month-nav button { color: var(--ink); font-weight: 700; }
-  .month-nav button:hover { background: var(--sun); color: var(--ink); }
-  .month-nav .month-label { font-weight: 700; font-size: 17px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
-
-  .btn {
+  html[data-theme="fun"] .month-nav { background: var(--surface); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 3px 3px 0 var(--ink); }
+  html[data-theme="fun"] .month-nav button { color: var(--ink); font-weight: 700; }
+  html[data-theme="fun"] .month-nav button:hover { background: var(--sun); color: var(--ink); }
+  html[data-theme="fun"] .month-nav .month-label { font-weight: 700; font-size: 17px; border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+  html[data-theme="fun"] .btn {
     font-family: 'Figtree', sans-serif;
     font-weight: 700;
     padding: 8px 18px;
@@ -541,30 +564,43 @@
     box-shadow: 0 3px 0 var(--ink);
     transition: transform 0.08s, box-shadow 0.08s, background 0.15s;
   }
-  .btn:hover { background: var(--surface2); transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
-  .btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
-  .btn-accent { background: var(--sun); color: var(--ink); border-color: var(--ink); }
-  .btn-accent:hover { background: #ffe066; }
-  .btn:focus-visible, .add-row:focus-visible, .row-remove:focus-visible, .gate-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .sync-dot { border: 1.5px solid var(--ink); }
-  .sync-dot.synced { background: var(--lime); }
-  .sync-dot.syncing { background: var(--sun); }
-  .sync-dot.error { background: var(--pink); }
-
-  .card, .summary-card, .history-card { border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--ink); }
-  .card-header, .summary-header, .history-header { border-bottom: 2px solid var(--ink); }
-  .card-header { background: var(--surface2); }
-  .card-subs .card-header { background: var(--pink); }
-  .card-bills .card-header { background: var(--sky); }
-  .card-sav .card-header { background: var(--lime); }
-  .summary-header { background: var(--sun); }
-  .history-header { background: var(--surface2); }
-  .card-title, .summary-header, .history-header { font-weight: 800; font-size: 19px; letter-spacing: -0.2px; }
-  .card-title .emo { display: inline-block; margin-right: 4px; }
-  .card-total-badge { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); font-weight: 700; }
-
-  .col-head { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
-  input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select.bill-type, select.sav-kind {
+  html[data-theme="fun"] .btn:hover { background: var(--surface2); transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
+  html[data-theme="fun"] .btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+  html[data-theme="fun"] .btn-accent { background: var(--sun); color: var(--ink); border-color: var(--ink); }
+  html[data-theme="fun"] .btn-accent:hover { background: #ffe066; }
+  html[data-theme="fun"] .btn:focus-visible,
+  html[data-theme="fun"] .add-row:focus-visible,
+  html[data-theme="fun"] .row-remove:focus-visible,
+  html[data-theme="fun"] .gate-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  html[data-theme="fun"] .sync-dot { border: 1.5px solid var(--ink); }
+  html[data-theme="fun"] .sync-dot.synced { background: var(--lime); }
+  html[data-theme="fun"] .sync-dot.syncing { background: var(--sun); }
+  html[data-theme="fun"] .sync-dot.error { background: var(--pink); }
+  html[data-theme="fun"] .card,
+  html[data-theme="fun"] .summary-card,
+  html[data-theme="fun"] .history-card { border: 2px solid var(--ink); border-radius: var(--radius); box-shadow: 5px 5px 0 var(--ink); }
+  html[data-theme="fun"] .card-header,
+  html[data-theme="fun"] .summary-header,
+  html[data-theme="fun"] .history-header { border-bottom: 2px solid var(--ink); }
+  html[data-theme="fun"] .card-header { background: var(--surface2); }
+  html[data-theme="fun"] .card-subs .card-header { background: var(--pink); }
+  html[data-theme="fun"] .card-bills .card-header { background: var(--sky); }
+  html[data-theme="fun"] .card-sav .card-header { background: var(--lime); }
+  html[data-theme="fun"] .summary-header { background: var(--sun); }
+  html[data-theme="fun"] .history-header { background: var(--surface2); }
+  html[data-theme="fun"] .card-title,
+  html[data-theme="fun"] .summary-header,
+  html[data-theme="fun"] .history-header { font-weight: 800; font-size: 19px; letter-spacing: -0.2px; }
+  html[data-theme="fun"] .card-title .emo { display: inline-block; margin-right: 4px; }
+  html[data-theme="fun"] .card-total-badge { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); font-weight: 700; }
+  html[data-theme="fun"] .col-head { text-transform: none; letter-spacing: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+  html[data-theme="fun"] input[type="text"],
+  html[data-theme="fun"] input[type="email"],
+  html[data-theme="fun"] input[type="password"],
+  html[data-theme="fun"] input[type="number"],
+  html[data-theme="fun"] input[type="date"],
+  html[data-theme="fun"] select.bill-type,
+  html[data-theme="fun"] select.sav-kind {
     border: 2px solid var(--border2);
     border-radius: var(--radius-sm);
     height: 38px;
@@ -572,79 +608,83 @@
     font-size: 14px;
     font-weight: 500;
   }
-  input:focus, select.bill-type:focus, select.sav-kind:focus { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 3px rgba(90, 61, 240, 0.28); }
-  .add-row { border: 2px dashed var(--accent); border-radius: var(--radius-sm); height: 40px; font-family: 'Figtree', sans-serif; font-weight: 700; font-size: 14px; color: var(--accent); }
-  .add-row:hover { background: var(--accent-light); }
-  .row-remove { color: var(--muted); font-size: 22px; border-radius: 50%; }
-  .row-remove:hover { color: var(--ink); background: var(--pink); }
-  .empty-hint { color: var(--muted); font-size: 14px; }
-  .card-note { font-size: 13px; }
-
-  .summary-body { padding: 16px; }
-  .metric-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
-  .metric-block { border: 2px solid var(--ink); border-radius: 14px; background: var(--surface); padding: 10px 12px; margin-bottom: 0; }
-  .metric-value { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
-  .metric-block.success { background: var(--success-light); border-color: var(--ink); }
-  .metric-block.danger { background: var(--danger-light); border-color: var(--ink); }
-  .metric-block.warning { background: var(--warning-light); border-color: var(--ink); }
-  .metric-block.success .metric-value { color: var(--success); }
-  .metric-block.danger .metric-value { color: var(--danger); }
-  .metric-block.warning .metric-value { color: var(--warning); }
-  .metric-sub { color: var(--muted); font-size: 12px; }
-
-  .metric-block.hero { padding: 16px 16px 14px; border-radius: 20px; background: var(--surface2); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.2deg); margin-bottom: 18px; }
-  .metric-block.hero .metric-label { font-size: 14px; color: var(--ink); font-weight: 700; }
-  .metric-block.hero .metric-value { font-size: 46px; line-height: 1.05; color: var(--ink); letter-spacing: -1.5px; }
-  .metric-block.hero .metric-sub { color: var(--ink); opacity: 0.8; font-size: 13px; }
-  .metric-block.hero.success { background: var(--lime); }
-  .metric-block.hero.danger { background: var(--pink); }
-  .metric-block.hero.warning { background: var(--sun); }
-  .metric-block.hero.success .metric-value, .metric-block.hero.danger .metric-value, .metric-block.hero.warning .metric-value { color: var(--ink); }
-
-  .income-label { display: block; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-  .income-row { margin-bottom: 14px; }
-  .income-prefix { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; color: var(--ink); }
-  .income-row input { height: 42px; font-size: 20px; font-weight: 700; border-radius: var(--radius-sm); border: 2px solid var(--ink); }
-  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-  .stat-grid .metric-value { font-size: 19px; }
-  .metric-block.stash { background: var(--sky); }
-  .metric-block.stash .metric-value { color: var(--ink); font-size: 28px; }
-  .metric-block.stash.success { background: var(--lime); }
-  .metric-block.stash.success .metric-value { color: var(--ink); }
-  .metric-block.stash .metric-sub { color: var(--ink); opacity: 0.75; }
-  .metric-value.pop { animation: pop 0.45s cubic-bezier(.3, 1.6, .5, 1); display: inline-block; }
+  html[data-theme="fun"] input:focus,
+  html[data-theme="fun"] select.bill-type:focus,
+  html[data-theme="fun"] select.sav-kind:focus { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 3px rgba(90, 61, 240, 0.28); }
+  html[data-theme="fun"] .add-row { border: 2px dashed var(--accent); border-radius: var(--radius-sm); height: 40px; font-family: 'Figtree', sans-serif; font-weight: 700; font-size: 14px; color: var(--accent); }
+  html[data-theme="fun"] .add-row:hover { background: var(--accent-light); }
+  html[data-theme="fun"] .row-remove { color: var(--muted); font-size: 22px; border-radius: 50%; }
+  html[data-theme="fun"] .row-remove:hover { color: var(--ink); background: var(--pink); }
+  html[data-theme="fun"] .empty-hint { color: var(--muted); font-size: 14px; }
+  html[data-theme="fun"] .card-note { font-size: 13px; }
+  html[data-theme="fun"] .summary-body { padding: 16px; }
+  html[data-theme="fun"] .metric-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  html[data-theme="fun"] .metric-block { border: 2px solid var(--ink); border-radius: 14px; background: var(--surface); padding: 10px 12px; margin-bottom: 0; }
+  html[data-theme="fun"] .metric-value { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+  html[data-theme="fun"] .metric-block.success { background: var(--success-light); border-color: var(--ink); }
+  html[data-theme="fun"] .metric-block.danger { background: var(--danger-light); border-color: var(--ink); }
+  html[data-theme="fun"] .metric-block.warning { background: var(--warning-light); border-color: var(--ink); }
+  html[data-theme="fun"] .metric-block.success .metric-value { color: var(--success); }
+  html[data-theme="fun"] .metric-block.danger .metric-value { color: var(--danger); }
+  html[data-theme="fun"] .metric-block.warning .metric-value { color: var(--warning); }
+  html[data-theme="fun"] .metric-sub { color: var(--muted); font-size: 12px; }
+  html[data-theme="fun"] .metric-block.hero { padding: 16px 16px 14px; border-radius: 20px; background: var(--surface2); box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.2deg); margin-bottom: 18px; }
+  html[data-theme="fun"] .metric-block.hero .metric-label { font-size: 14px; color: var(--ink); font-weight: 700; }
+  html[data-theme="fun"] .metric-block.hero .metric-value { font-size: 46px; line-height: 1.05; color: var(--ink); letter-spacing: -1.5px; }
+  html[data-theme="fun"] .metric-block.hero .metric-sub { color: var(--ink); opacity: 0.8; font-size: 13px; }
+  html[data-theme="fun"] .metric-block.hero.success { background: var(--lime); }
+  html[data-theme="fun"] .metric-block.hero.danger { background: var(--pink); }
+  html[data-theme="fun"] .metric-block.hero.warning { background: var(--sun); }
+  html[data-theme="fun"] .metric-block.hero.success .metric-value,
+  html[data-theme="fun"] .metric-block.hero.danger .metric-value,
+  html[data-theme="fun"] .metric-block.hero.warning .metric-value { color: var(--ink); }
+  html[data-theme="fun"] .income-label { display: block; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+  html[data-theme="fun"] .income-row { margin-bottom: 14px; }
+  html[data-theme="fun"] .income-prefix { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 20px; color: var(--ink); }
+  html[data-theme="fun"] .income-row input { height: 42px; font-size: 20px; font-weight: 700; border-radius: var(--radius-sm); border: 2px solid var(--ink); }
+  html[data-theme="fun"] .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  html[data-theme="fun"] .stat-grid .metric-value { font-size: 19px; }
+  html[data-theme="fun"] .metric-block.stash { background: var(--sky); }
+  html[data-theme="fun"] .metric-block.stash .metric-value { color: var(--ink); font-size: 28px; }
+  html[data-theme="fun"] .metric-block.stash.success { background: var(--lime); }
+  html[data-theme="fun"] .metric-block.stash.success .metric-value { color: var(--ink); }
+  html[data-theme="fun"] .metric-block.stash .metric-sub { color: var(--ink); opacity: 0.75; }
+  html[data-theme="fun"] .metric-value.pop { animation: pop 0.45s cubic-bezier(.3, 1.6, .5, 1); display: inline-block; }
   @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-2deg); } 100% { transform: scale(1); } }
-
-  .history-card { margin-bottom: 1.25rem; }
-  .history-list { padding: 6px 16px 8px; }
-  .history-item { border-bottom: 2px dashed var(--border); padding: 8px 0; }
-  .hist-month { font-weight: 700; font-size: 14px; }
-  .hist-sub { font-size: 12px; }
-  .hist-bal { border: 2px solid var(--ink); font-weight: 700; font-size: 13px; padding: 2px 10px; color: var(--ink); }
-  .hist-bal.pos { background: var(--lime); color: var(--ink); }
-  .hist-bal.neg { background: var(--pink); color: var(--ink); }
-  .hist-bal.zero { background: var(--surface2); color: var(--ink); }
-  .hist-sub .up { color: var(--success); }
-  .hist-sub .down { color: var(--danger); }
-
-  .auth-gate { background: var(--bg); }
-  .gate-card { border: 2px solid var(--ink); border-radius: 24px; box-shadow: 6px 6px 0 var(--ink); padding: 28px 24px 24px; }
-  .gate-title { font-size: 32px; font-weight: 800; letter-spacing: -1px; display: flex; align-items: center; gap: 10px; }
-  .gate-title::before { content: '$'; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-size: 22px; transform: rotate(-8deg); }
-  .gate-card p { font-size: 14px; color: var(--muted); }
-  .gate-card input { height: 44px; font-size: 15px; }
-  .gate-link { font-family: 'Figtree', sans-serif; font-weight: 600; color: var(--accent); }
-  .dlg-msg.err { color: var(--danger); font-weight: 600; }
-  .dlg-msg.ok { color: var(--success); font-weight: 600; }
-
-  dialog.sync-dialog { border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
-  .dlg-head { background: var(--sun); border-bottom: 2px solid var(--ink); font-weight: 800; font-size: 18px; }
-  .toast { background: var(--ink); color: var(--lime); font-weight: 700; border-radius: 999px; }
-
+  html[data-theme="fun"] .history-card { margin-bottom: 1.25rem; }
+  html[data-theme="fun"] .history-list { padding: 6px 16px 8px; }
+  html[data-theme="fun"] .history-item { border-bottom: 2px dashed var(--border); padding: 8px 0; }
+  html[data-theme="fun"] .hist-month { font-weight: 700; font-size: 14px; }
+  html[data-theme="fun"] .hist-sub { font-size: 12px; }
+  html[data-theme="fun"] .hist-bal { border: 2px solid var(--ink); font-weight: 700; font-size: 13px; padding: 2px 10px; color: var(--ink); }
+  html[data-theme="fun"] .hist-bal.pos { background: var(--lime); color: var(--ink); }
+  html[data-theme="fun"] .hist-bal.neg { background: var(--pink); color: var(--ink); }
+  html[data-theme="fun"] .hist-bal.zero { background: var(--surface2); color: var(--ink); }
+  html[data-theme="fun"] .hist-sub .up { color: var(--success); }
+  html[data-theme="fun"] .hist-sub .down { color: var(--danger); }
+  html[data-theme="fun"] .auth-gate { background: var(--bg); }
+  html[data-theme="fun"] .gate-card { border: 2px solid var(--ink); border-radius: 24px; box-shadow: 6px 6px 0 var(--ink); padding: 28px 24px 24px; }
+  html[data-theme="fun"] .gate-title { font-size: 32px; font-weight: 800; letter-spacing: -1px; display: flex; align-items: center; gap: 10px; }
+  html[data-theme="fun"] .gate-title::before { content: '$'; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--lime); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); font-size: 22px; transform: rotate(-8deg); }
+  html[data-theme="fun"] .gate-card p { font-size: 14px; color: var(--muted); }
+  html[data-theme="fun"] .gate-card input { height: 44px; font-size: 15px; }
+  html[data-theme="fun"] .gate-link { font-family: 'Figtree', sans-serif; font-weight: 600; color: var(--accent); }
+  html[data-theme="fun"] .dlg-msg.err { color: var(--danger); font-weight: 600; }
+  html[data-theme="fun"] .dlg-msg.ok { color: var(--success); font-weight: 600; }
+  html[data-theme="fun"] dialog.sync-dialog { border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); }
+  html[data-theme="fun"] .dlg-head { background: var(--sun); border-bottom: 2px solid var(--ink); font-weight: 800; font-size: 18px; }
+  html[data-theme="fun"] .toast { background: var(--ink); color: var(--lime); font-weight: 700; border-radius: 999px; }
   @media (prefers-reduced-motion: reduce) {
-    .metric-value.pop { animation: none; }
-    .btn { transition: none; }
+    html[data-theme="fun"] .metric-value.pop { animation: none; }
+    html[data-theme="fun"] .btn { transition: none; }
+
+
   }
+
+  html[data-theme="fun"] .row-repeat.on { background: var(--lime); border-color: var(--ink); }
+  html[data-theme="fun"] .theme-toggle { border: 2px solid var(--ink); box-shadow: 0 3px 0 var(--ink); }
+  html[data-theme="fun"] .theme-toggle button { font-family: 'Figtree', sans-serif; font-weight: 700; color: var(--ink); }
+  html[data-theme="fun"] .theme-toggle button[aria-pressed="true"] { background: var(--sun); color: var(--ink); }
 
   /* Phones and small tablets */
   @supports (padding: env(safe-area-inset-top)) {
@@ -666,7 +706,7 @@
     .col-heads { display: none; }
     .data-row.sub-grid, .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px 32px; }
     .data-row > :first-child { grid-column: 1 / -1; }
-    .data-row input[type="date"] { font-size: 13px; padding: 0 6px; }
+    html[data-theme] .data-row input[type="date"] { font-size: 13px; padding: 0 6px; }
     .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
   }
 </style>
@@ -694,6 +734,10 @@
       </div>
     </div>
     <div class="dlg-msg" id="gateMsg"></div>
+    <div class="theme-toggle gate-theme" role="group" aria-label="Look">
+      <button type="button" data-theme-btn="classic" aria-pressed="false" onclick="setTheme('classic')">Classic</button>
+      <button type="button" data-theme-btn="fun" aria-pressed="false" onclick="setTheme('fun')">Fun</button>
+    </div>
   </div>
 </div>
 
@@ -705,6 +749,10 @@
     <button onclick="changeMonth(1)">&#8594;</button>
   </div>
   <div class="header-actions">
+    <div class="theme-toggle" role="group" aria-label="Look">
+      <button type="button" data-theme-btn="classic" aria-pressed="false" onclick="setTheme('classic')">Classic</button>
+      <button type="button" data-theme-btn="fun" aria-pressed="false" onclick="setTheme('fun')">Fun</button>
+    </div>
     <button class="btn" id="installBtn" hidden onclick="installApp()">Install app</button>
     <button class="btn btn-sync" id="syncBtn" hidden onclick="openSync()"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Sync</span></button>
     <button class="btn" onclick="clearMonth()">Clear month</button>
@@ -1539,6 +1587,20 @@ window.addEventListener('focus', () => { if (sbUser && Date.now() - lastSync > 1
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && sbUser && Date.now() - lastSync > 30000) syncAll();
 });
+
+
+/* ---------- Look: Classic or Fun ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('[data-theme-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeBtn === t ? 'true' : 'false'));
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'classic' ? '#f5f2ee' : '#e7e0ff');
+}
+function setTheme(t) {
+  applyTheme(t);
+  try { localStorage.setItem('bt_theme', t); } catch (e) {}
+}
+applyTheme(document.documentElement.dataset.theme || 'fun');
 
 init();
 initSync();

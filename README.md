@@ -14,6 +14,7 @@ Live site: https://ajhoward96-ops.github.io/budget-tracker/
 - Past months list with a quick balance for each
 - Installable (Add to Home Screen) and works offline
 - Optional log in (email and password) with automatic sync across devices (see `SUPABASE_SETUP.md`)
+- Two looks, Classic and Fun, switchable from the header or the log-in screen (remembered per device)
 - Phone-friendly layout with the summary at the top
 
 ## How data is stored
