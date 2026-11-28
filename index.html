@@ -172,8 +172,8 @@
     gap: 8px;
     margin-bottom: 6px;
   }
-  .col-heads.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
-  .col-heads.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
+  .col-heads.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
+  .col-heads.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
 
   .col-head {
     font-size: 10px;
@@ -190,8 +190,8 @@
     margin-bottom: 6px;
     align-items: center;
   }
-  .data-row.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
-  .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px; }
+  .data-row.sub-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
+  .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) 128px 100px 28px; }
 
   input[type="text"],
   input[type="email"],
@@ -212,6 +212,44 @@
   }
   input:focus { border-color: var(--accent); background: #fff; }
   input[type="number"] { text-align: right; }
+  select.bill-type {
+    width: 100%;
+    height: 34px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    outline: none;
+  }
+  select.bill-type:focus { border-color: var(--accent); background: #fff; }
+  .type-cell { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .row-remove {
+    width: 28px; height: 28px;
+    border: none; background: none;
+    font-size: 20px; line-height: 1;
+    color: var(--muted);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .row-remove:hover { color: var(--danger); background: var(--surface2); }
+  .add-row {
+    width: 100%;
+    margin-top: 4px;
+    height: 36px;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius-sm);
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+  }
+  .add-row:hover { background: var(--accent-light); }
+  .empty-hint { font-size: 13px; color: var(--muted); padding: 6px 0 8px; }
   input.fixed-name {
     background: var(--surface2);
     font-weight: 500;
@@ -442,7 +480,7 @@
     .right-col { order: -1; }
     .month-nav .month-label { min-width: 140px; padding: 8px 12px; }
     .col-heads { display: none; }
-    .data-row.sub-grid, .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .data-row.sub-grid, .data-row.bill-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 32px; }
     .data-row > :first-child { grid-column: 1 / -1; }
     .toast { left: 14px; right: 14px; bottom: 14px; text-align: center; }
   }
@@ -504,8 +542,11 @@
           <span class="col-head">Name</span>
           <span class="col-head">Due date</span>
           <span class="col-head right">Amount</span>
+          <span></span>
         </div>
         <div id="subRows"></div>
+        <div class="empty-hint" id="subEmpty">No subscriptions yet.</div>
+        <button type="button" class="add-row" onclick="addSub({}, true)">+ Add subscription</button>
       </div>
     </div>
 
@@ -520,8 +561,11 @@
           <span class="col-head">Bill</span>
           <span class="col-head">Due date</span>
           <span class="col-head right">Amount</span>
+          <span></span>
         </div>
         <div id="billRows"></div>
+        <div class="empty-hint" id="billEmpty">No bills yet.</div>
+        <button type="button" class="add-row" onclick="addBill({}, true)">+ Add bill</button>
       </div>
     </div>
 
@@ -604,7 +648,6 @@ if (window.BUDGET_CONFIG && window.BUDGET_CONFIG.SUPABASE_URL && window.BUDGET_C
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const BILL_NAMES = ["WiFi","Water","Gas","Electricity","Rent","Car insurance","Phone bill","Other"];
-const SUB_COUNT = 10;
 
 let currentYear, currentMonth;
 
@@ -619,32 +662,68 @@ function init() {
   renderHistory();
 }
 
-function buildRows() {
-  const subContainer = document.getElementById('subRows');
-  subContainer.innerHTML = '';
-  for (let i = 0; i < SUB_COUNT; i++) {
-    const row = document.createElement('div');
-    row.className = 'data-row sub-grid';
-    row.innerHTML = `
-      <input type="text" class="sub-name" placeholder="Subscription name" oninput="autoSave()">
-      <input type="date" class="sub-date" onchange="autoSave()">
-      <input type="number" class="sub-amt" placeholder="0.00" min="0" step="0.01" oninput="recalc()">
-    `;
-    subContainer.appendChild(row);
-  }
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
 
-  const billContainer = document.getElementById('billRows');
-  billContainer.innerHTML = '';
-  BILL_NAMES.forEach(name => {
-    const row = document.createElement('div');
-    row.className = 'data-row bill-grid';
-    row.innerHTML = `
-      <input type="text" class="fixed-name" value="${name}" readonly>
-      <input type="date" class="bill-date" onchange="autoSave()">
-      <input type="number" class="bill-amt" placeholder="0.00" min="0" step="0.01" oninput="recalc()">
-    `;
-    billContainer.appendChild(row);
-  });
+// Rows are added with the + buttons, so a new account starts with none
+function buildRows() {
+  document.getElementById('subRows').innerHTML = '';
+  document.getElementById('billRows').innerHTML = '';
+  updateEmpty();
+}
+
+function updateEmpty() {
+  document.getElementById('subEmpty').classList.toggle('hidden', !!document.querySelector('#subRows .data-row'));
+  document.getElementById('billEmpty').classList.toggle('hidden', !!document.querySelector('#billRows .data-row'));
+}
+
+function addSub(v, focus) {
+  v = v || {};
+  const row = document.createElement('div');
+  row.className = 'data-row sub-grid';
+  row.innerHTML = `
+    <input type="text" class="sub-name" placeholder="Subscription name" value="${esc(v.name)}" oninput="autoSave()">
+    <input type="date" class="sub-date" value="${esc(v.date)}" onchange="autoSave()">
+    <input type="number" class="sub-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
+    <button type="button" class="row-remove" aria-label="Remove subscription" onclick="removeRow(this)">&times;</button>
+  `;
+  document.getElementById('subRows').appendChild(row);
+  updateEmpty();
+  if (focus) row.querySelector('.sub-name').focus();
+}
+
+function addBill(v, focus) {
+  v = v || {};
+  const opts = ['<option value="">Choose a bill…</option>']
+    .concat(BILL_NAMES.map(n => `<option value="${esc(n)}"${n === v.type ? ' selected' : ''}>${esc(n)}</option>`)).join('');
+  const row = document.createElement('div');
+  row.className = 'data-row bill-grid';
+  row.innerHTML = `
+    <div class="type-cell">
+      <select class="bill-type" aria-label="Bill type" onchange="billTypeChanged(this)">${opts}</select>
+      <input type="text" class="bill-label" placeholder="What is it?" value="${esc(v.label)}"${v.type === 'Other' ? '' : ' hidden'} oninput="autoSave()">
+    </div>
+    <input type="date" class="bill-date" value="${esc(v.date)}" onchange="autoSave()">
+    <input type="number" class="bill-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
+    <button type="button" class="row-remove" aria-label="Remove bill" onclick="removeRow(this)">&times;</button>
+  `;
+  document.getElementById('billRows').appendChild(row);
+  updateEmpty();
+  if (focus) row.querySelector('.bill-type').focus();
+}
+
+function billTypeChanged(sel) {
+  const label = sel.parentNode.querySelector('.bill-label');
+  label.hidden = sel.value !== 'Other';
+  if (!label.hidden) label.focus();
+  autoSave();
+}
+
+function removeRow(btn) {
+  btn.closest('.data-row').remove();
+  updateEmpty();
+  recalc();
 }
 
 function getFormData() {
@@ -659,6 +738,8 @@ function getFormData() {
   const bills = [];
   document.querySelectorAll('#billRows .data-row').forEach(row => {
     bills.push({
+      type: row.querySelector('.bill-type').value,
+      label: row.querySelector('.bill-label').value,
       date: row.querySelector('.bill-date').value,
       amt: row.querySelector('.bill-amt').value
     });
@@ -666,24 +747,29 @@ function getFormData() {
   return { subs, bills, income: document.getElementById('incomeInput').value };
 }
 
+// Turns any saved record (including older ones with 10 fixed subscription rows and 8 fixed bill rows) into the current shape and drops blank rows
+function normalizeRecord(rec) {
+  const subs = (rec.subs || [])
+    .map(s => ({ name: s.name || '', date: s.date || '', amt: s.amt || '' }))
+    .filter(s => s.name || s.date || s.amt);
+  const bills = (rec.bills || [])
+    .map((b, i) => ({
+      type: b.type !== undefined ? (b.type || '') : (BILL_NAMES[i] || 'Other'),
+      label: b.label || '',
+      date: b.date || '',
+      amt: b.amt || ''
+    }))
+    .filter(b => b.date || b.amt || b.label);
+  return { subs, bills, income: rec.income || '' };
+}
+
 function setFormData(data) {
   if (!data) return;
-  const subRows = document.querySelectorAll('#subRows .data-row');
-  (data.subs || []).forEach((s, i) => {
-    if (subRows[i]) {
-      subRows[i].querySelector('.sub-name').value = s.name || '';
-      subRows[i].querySelector('.sub-date').value = s.date || '';
-      subRows[i].querySelector('.sub-amt').value = s.amt || '';
-    }
-  });
-  const billRows = document.querySelectorAll('#billRows .data-row');
-  (data.bills || []).forEach((b, i) => {
-    if (billRows[i]) {
-      billRows[i].querySelector('.bill-date').value = b.date || '';
-      billRows[i].querySelector('.bill-amt').value = b.amt || '';
-    }
-  });
-  document.getElementById('incomeInput').value = data.income || '';
+  const rec = normalizeRecord(data);
+  buildRows();
+  rec.subs.forEach(s => addSub(s));
+  rec.bills.forEach(b => addBill(b));
+  document.getElementById('incomeInput').value = rec.income;
   recalc();
 }
 
@@ -700,7 +786,8 @@ function loadMonth() {
 }
 
 function formIsEmpty(f) {
-  return !f.income && f.subs.every(s => !s.name && !s.date && !s.amt) && f.bills.every(b => !b.date && !b.amt);
+  const n = normalizeRecord(f);
+  return !n.income && !n.subs.length && !n.bills.length;
 }
 
 function readRecord(key) {
@@ -713,10 +800,10 @@ function readRecord(key) {
 // Saves the current month only when something actually changed, and stamps the edit time so sync can pick the newest copy
 function persist() {
   const key = monthKey(currentYear, currentMonth);
-  const form = getFormData();
+  const form = normalizeRecord(getFormData());
   const prev = readRecord(key);
   if (!prev && formIsEmpty(form)) return false;
-  if (prev && JSON.stringify({ subs: prev.subs, bills: prev.bills, income: prev.income }) === JSON.stringify(form)) return false;
+  if (prev && JSON.stringify(normalizeRecord(prev)) === JSON.stringify(form)) return false;
   const rec = { ...form, updatedAt: Date.now() };
   localStorage.setItem(key, JSON.stringify(rec));
   renderHistory();

@@ -6,8 +6,8 @@ Live site: https://ajhoward96-ops.github.io/budget-tracker/
 
 ## Features
 - Current month and year shown automatically, with arrows to move between months
-- 10 subscription rows (name, due date, amount)
-- Bills section: WiFi, Water, Gas, Electricity, Rent, Car insurance, Phone bill, Other
+- Subscriptions: tap "+ Add subscription" for each one (name, due date, amount)
+- Bills: tap "+ Add bill" and pick from a dropdown (WiFi, Water, Gas, Electricity, Rent, Car insurance, Phone bill, Other)
 - Live totals for subscriptions, bills, expenses, income and remaining balance
 - Past months list with a quick balance for each
 - Installable (Add to Home Screen) and works offline
