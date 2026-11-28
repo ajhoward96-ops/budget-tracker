@@ -780,7 +780,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
         <span class="card-total-badge" id="savBadge">$0.00</span>
       </div>
       <div class="table-wrap">
-        <p class="card-note">Money you add to savings comes out of what's left to spend. Money you take out goes back into it. Tap 🔁 to repeat a row every month.</p>
+        <p class="card-note">Money you add to savings comes out of your remaining balance. Money you take out goes back into it. Tap 🔁 to repeat a row every month.</p>
         <div class="col-heads bill-grid">
           <span class="col-head">Type</span>
           <span class="col-head">Date</span>
@@ -909,7 +909,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
       <div class="summary-body">
 
         <div class="metric-block hero" id="balanceBlock">
-          <div class="metric-label" id="balanceLabel">Left to spend</div>
+          <div class="metric-label" id="balanceLabel">Remaining balance</div>
           <div class="metric-value" id="balance">$0.00</div>
           <div class="metric-sub" id="balanceNote">after everything you spent and saved</div>
         </div>
@@ -1374,7 +1374,7 @@ function recalc() {
 
   const block = document.getElementById('balanceBlock');
   block.className = 'metric-block hero';
-  document.getElementById('balanceLabel').textContent = bal < 0 ? 'Over budget by' : 'Left to spend';
+  document.getElementById('balanceLabel').textContent = bal < 0 ? 'Over budget by' : 'Remaining balance';
   document.getElementById('balanceNote').textContent = bal < 0 ? 'time to trim something' : 'after everything you spent and saved';
   if (income > 0) {
     if (bal > 0) block.classList.add('success');
