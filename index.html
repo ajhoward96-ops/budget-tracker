@@ -969,7 +969,7 @@ if (window.BUDGET_CONFIG && window.BUDGET_CONFIG.SUPABASE_URL && window.BUDGET_C
 </script>
 <script>
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const BILL_NAMES = ["WiFi","Water","Gas","Electricity","Rent","Car insurance","Phone bill","Other"];
+const BILL_NAMES = ["WiFi","Water","Gas","Electricity","Rent","Car insurance","Phone bill","Credit card","Other"];
 
 let currentYear, currentMonth;
 
@@ -1065,7 +1065,7 @@ function addBill(v, focus) {
   row.innerHTML = `
     <div class="type-cell">
       <select class="bill-type" aria-label="Bill type" onchange="billTypeChanged(this)">${opts}</select>
-      <input type="text" class="bill-label" placeholder="What is it?" value="${esc(v.label)}"${v.type === 'Other' ? '' : ' hidden'} oninput="autoSave()">
+      <input type="text" class="bill-label" placeholder="${v.type === 'Credit card' ? 'Which card? (e.g. Chase Sapphire)' : 'What is it?'}" value="${esc(v.label)}"${(v.type === 'Other' || v.type === 'Credit card') ? '' : ' hidden'} oninput="autoSave()">
     </div>
     <input type="date" class="bill-date" value="${esc(v.date)}" onchange="autoSave()">
     <input type="number" class="bill-amt" placeholder="0.00" min="0" step="0.01" value="${esc(v.amt)}" oninput="recalc()">
@@ -1079,7 +1079,8 @@ function addBill(v, focus) {
 
 function billTypeChanged(sel) {
   const label = sel.parentNode.querySelector('.bill-label');
-  label.hidden = sel.value !== 'Other';
+  label.hidden = !(sel.value === 'Other' || sel.value === 'Credit card');
+  label.placeholder = sel.value === 'Credit card' ? 'Which card? (e.g. Chase Sapphire)' : 'What is it?';
   if (!label.hidden) label.focus();
   autoSave();
 }
