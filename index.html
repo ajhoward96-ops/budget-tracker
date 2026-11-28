@@ -535,7 +535,7 @@
   </div>
   <div class="dlg-body">
     <div id="syncSignedOut">
-      <p>Sign in with your email to keep your budget on all your devices. We'll email you a sign-in link and a code. No password needed.</p>
+      <p id="syncIntro">Sign in with your email to keep your budget on all your devices. We'll email you a sign-in link. No password needed.</p>
       <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
       <button class="btn btn-accent" onclick="sendCode()">Email me a sign-in code</button>
       <div id="syncCodeRow" class="hidden">
@@ -856,6 +856,7 @@ function setUser(u) {
 async function initSync() {
   if (!SYNC_ENABLED) return;
   el('syncBtn').hidden = false;
+  if (CFG.USE_CODE) el('syncIntro').textContent = 'Sign in with your email to keep your budget on all your devices. We\'ll email you a sign-in link and a code. No password needed.';
   try {
     await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
     sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
@@ -885,8 +886,12 @@ async function sendCode() {
     options: { emailRedirectTo: location.origin + location.pathname, shouldCreateUser: true }
   });
   if (error) { setMsg(error.message, 'err'); return; }
-  el('syncCodeRow').classList.remove('hidden');
-  setMsg('Check your email. Tap the link, or type the code here.', 'ok');
+  if (CFG.USE_CODE) {
+    el('syncCodeRow').classList.remove('hidden');
+    setMsg('Check your email. Tap the link, or type the code here.', 'ok');
+  } else {
+    setMsg('Check your email and open the sign-in link on this device.', 'ok');
+  }
 }
 
 async function verifyCode() {
