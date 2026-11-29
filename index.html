@@ -736,8 +736,8 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <div class="gate-title">Budget Tracker</div>
     <div id="gateLogin">
       <p id="syncIntro">Log in to see where your money is going. Your username is your email. New here? Pick a password and tap Create account.</p>
-      <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="email">
-      <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key==='Enter')logIn()">
+      <input type="email" id="syncEmail" placeholder="you@example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <input type="password" id="syncPass" placeholder="Password (at least 8 characters)" autocomplete="new-password" onkeydown="if(event.key==='Enter')logIn()">
       <div class="gate-actions">
         <button class="btn btn-accent" id="logInBtn" onclick="logIn()">Log in</button>
         <button class="btn" id="signUpBtn" onclick="signUp()">Create account</button>
@@ -1661,6 +1661,23 @@ async function signUp() {
   else setMsg('Account created. Check your email to confirm it, then log in.', 'ok');
 }
 
+// Keeps the log-in boxes blank: browsers sometimes fill in a saved email and password on their own
+let loginTyped = false;
+function clearLoginBoxes() {
+  if (loginTyped) return;
+  ['syncEmail', 'syncPass'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+}
+function resetLoginBoxes() {
+  loginTyped = false;
+  clearLoginBoxes();
+  [150, 600, 1500].forEach(t => setTimeout(clearLoginBoxes, t));
+}
+['syncEmail', 'syncPass'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) { el.addEventListener('keydown', () => { loginTyped = true; }); el.addEventListener('paste', () => { loginTyped = true; }); }
+});
+resetLoginBoxes();
+
 async function signOut() {
   if (!sb) return;
   setMsg('Saving to your account…');
@@ -1678,6 +1695,7 @@ async function signOut() {
   loadMonth();
   renderHistory();
   setMsg('');
+  resetLoginBoxes();
   closeSync();
   showToast('Signed out.');
 }
