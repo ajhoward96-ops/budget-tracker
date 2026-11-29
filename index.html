@@ -879,7 +879,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     <!-- Entertainment -->
     <div class="card card-ent">
       <div class="card-header">
-        <span class="card-title"><span class="emo" aria-hidden="true">🎬</span> Entertainment</span>
+        <span class="card-title"><span class="emo" aria-hidden="true">🎬</span> Entertainment &amp; Dining</span>
         <span class="badge-group">
           <input type="number" class="budget-input" id="bud_ent" placeholder="Budget" min="0" step="1" aria-label="Monthly budget for this category" title="Monthly budget for this category" oninput="budgetChanged()">
           <span class="card-total-badge" id="entBadge">$0.00</span>
@@ -895,8 +895,8 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
           <span></span>
         </div>
         <div id="entRows"></div>
-        <div class="empty-hint" id="entEmpty">Nothing here yet. Add something fun you spent on.</div>
-        <button type="button" class="add-row" onclick="addEnt({}, true)">+ Add entertainment</button>
+        <div class="empty-hint" id="entEmpty">Nothing here yet. Add a night out, a movie or a meal.</div>
+        <button type="button" class="add-row" onclick="addEnt({}, true)">+ Add entertainment or dining</button>
       </div>
     </div>
 
@@ -959,7 +959,7 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
             <div class="metric-value" id="shopTotal">$0.00</div>
           </div>
           <div class="metric-block">
-            <div class="metric-label">Entertainment</div>
+            <div class="metric-label">Entertainment &amp; Dining</div>
             <div class="metric-value" id="entTotal">$0.00</div>
           </div>
           <div class="metric-block">
