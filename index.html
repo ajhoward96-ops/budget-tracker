@@ -159,8 +159,11 @@ try { document.documentElement.dataset.theme = localStorage.getItem('bt_theme') 
     color: var(--text);
   }
 
+  .budget-input::-webkit-outer-spin-button, .budget-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .budget-input { -moz-appearance: textfield; appearance: textfield; }
+  @media (max-width: 520px) { html .card-header .budget-input { width: 96px; } }
   .badge-group { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  html .card-header .budget-input { width: 86px; min-width: 0; padding: 4px 10px; font-size: 0.8rem; border-radius: 999px; }
+  html .card-header .budget-input { width: 116px; min-width: 0; padding: 4px 10px; font-size: 0.8rem; border-radius: 999px; }
   .budget-input { width: 84px; padding: 5px 8px; font: inherit; font-size: 0.8rem; border: 1.5px solid var(--border, #d9d3cb); border-radius: 999px; background: #fff; color: inherit; text-align: right; }
   .budget-input:focus { outline: none; border-color: var(--accent); }
   .card-header .card-total-badge.bd-green { background: #7fe3a0; color: #0f3a1f; }
